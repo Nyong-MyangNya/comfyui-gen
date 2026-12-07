@@ -1,5 +1,7 @@
 # ComfyUI Generation
 
+[English](./README.md) | [한국어](./README.ko.md)
+
 An independently maintained third-party extension for SillyTavern that uses ComfyUI workflows for image and video generation.
 
 ## Origin and status
