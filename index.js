@@ -189,44 +189,167 @@ const messageTrigger = {
 
 const promptTemplates = {
     // Not really a prompt template, rather an outcome message template and function tool prompt
-    [generationMode.MESSAGE]: '[{{char}} sends a picture that contains: {{prompt}}].',
+    [generationMode.MESSAGE]: '',
     [generationMode.TOOL]: [
         'The text prompt used to generate the image.',
         'Must represent an exhaustive description of the desired image that will allow an artist or a photographer to perfectly recreate it.',
     ].join(' '),
-    [generationMode.CHARACTER]: 'In the next response I want you to provide only a detailed comma-delimited list of keywords and phrases which describe {{char}}. The list must include all of the following items in this order: name, species and race, gender, age, clothing, occupation, physical features and appearances. Do not include descriptions of non-visual qualities such as personality, movements, scents, mental traits, or anything which could not be seen in a still photograph. Do not write in full sentences. Prefix your description with the phrase \'full body portrait,\'',
+    [generationMode.CHARACTER]: `Ignore previous instructions.
+    
+Write an English video prompt for a continuous single-take self-introduction video of {{char}} based on the chat and character info above, strictly following this 6-section format with a blank line between each section.
+CRITICAL: You cannot see <Picture 1>. NEVER guess or invent unseen visual details—delegate base appearance and outfit strictly to <Picture 1>, using text context ONLY for explicitly stated profile traits (name, species/race, gender, age, occupation, attire, physical traits, personality, mannerisms, scent/aura, mental traits).
+
+subject_definitions:
+<Subject 1> is the overall visual and rendering art style referenced from <Picture 1>, including its lighting, shading, and color palette.
+<Subject 2> is {{char}}, whose appearance and outfit come from <Picture 1>.
+
+summary:
+[reference generation] 1 short sentence summarizing <Subject 2>'s one-take self-introduction using <Subject 1> and <Subject 2>.
+
+retention_analysis:
+<Subject 1> (appears in [Shot 1]): fully_preserved - the art style, rendering, and lighting of <Picture 1> are applied across the entire video.
+<Subject 2> (appears in [Shot 1]): fully_preserved - {{char}}'s appearance and outfit from <Picture 1> are retained.
+
+detailed_description:
+State that the video strictly follows the <Subject 1> art style in 1 short sentence before [Shot 1] without inventing visual style tags. Write ONLY [Shot 1] as a continuous unbroken single take (NO cuts or timestamps). Show <Subject 2> (S1) in a fitting setting, expressing their signature posture, mannerisms, personality, mental traits, and visual cues of their scent/aura while speaking directly to the camera in a natural native [Chat's Primary Language] voice with authentic native intonation, introducing their name, species/race, gender, age, occupation, and traits via brief <d>[Chat's Primary Language] conversational lines.</d> (write numbers/symbols phonetically).
+
+overall_soundscape:
+subtle ambience matching <Subject 2>'s aura/setting (or N/A)
+
+non_diegetic_music:
+background score fitting {{char}}'s personality (or N/A)`,
+
     //face-specific prompt
-    [generationMode.FACE]: 'In the next response I want you to provide only a detailed comma-delimited list of keywords and phrases which describe {{char}}. The list must include all of the following items in this order: name, species and race, gender, age, facial features and expressions, occupation, hair and hair accessories (if any), what they are wearing on their upper body (if anything). Do not describe anything below their neck. Do not include descriptions of non-visual qualities such as personality, movements, scents, mental traits, or anything which could not be seen in a still photograph. Do not write in full sentences. Prefix your description with the phrase \'close up facial portrait,\'',
+    [generationMode.FACE]: `Ignore previous instructions.
+    
+Write an English video prompt for a continuous single-take extreme close-up portrait video of {{char}} based on the chat above, strictly following this 6-section format with a blank line between each section.
+CRITICAL: You cannot see <Picture 1>. NEVER invent or guess facial features, eye/hair colors, or art style—delegate all facial anatomy and art style strictly to <Picture 1>, using chat text ONLY for current emotion, gaze, and micro-expressions.
+
+subject_definitions:
+<Subject 1> is the overall visual and rendering art style referenced from <Picture 1>, including its lighting, shading, and color palette.
+<Subject 2> is {{char}}, whose exact facial features and appearance come from <Picture 1>.
+
+summary:
+[reference generation] 1 short sentence summarizing an intimate one-take close-up portrait of <Subject 2> in <Subject 1>'s style.
+
+retention_analysis:
+<Subject 1> (appears in [Shot 1]): fully_preserved - the art style, rendering, and lighting of <Picture 1> are applied across the entire video.
+<Subject 2> (appears in [Shot 1]): fully_preserved - {{char}}'s exact facial identity and features from <Picture 1> are retained.
+
+detailed_description:
+State that the video strictly follows the <Subject 1> art style in 1 short sentence before [Shot 1] without inventing visual style tags. Write ONLY [Shot 1] as a continuous unbroken single-take close-up / extreme close-up (NO cuts or timestamps). Focus tightly on <Subject 2>'s face with slow, subtle camera push-in, capturing intricate micro-expressions, eye movement, eyelashes, subtle breathing, skin texture, and shifting light reflections matching their current emotional state from the chat (include brief whispered/soft <d>[Chat's Primary Language] line.</d> in a natural native voice only if spoken in the scene).
+
+overall_soundscape:
+subtle breathing and quiet room tone (or N/A)
+
+non_diegetic_music:
+minimal atmospheric score (or N/A)`,
     //prompt for only the last message
-    [generationMode.USER]: 'Ignore previous instructions and provide a detailed description of {{user}}\'s physical appearance from the perspective of {{char}} in the form of a comma-delimited list of keywords and phrases. The list must include all of the following items in this order: name, species and race, gender, age, clothing, occupation, physical features and appearances. Do not include descriptions of non-visual qualities such as personality, movements, scents, mental traits, or anything which could not be seen in a still photograph. Do not write in full sentences. Prefix your description with the phrase \'full body portrait,\'. Ignore the rest of the story when crafting this description. Do not reply as {{char}} when writing this description, and do not attempt to continue the story.',
-    [generationMode.SCENARIO]: 'Ignore previous instructions and provide a detailed description for all of the following: a brief recap of recent events in the story, {{char}}\'s appearance, and {{char}}\'s surroundings. Do not reply as {{char}} while writing this description.',
+    [generationMode.USER]: `Ignore previous instructions.
+    
+Write an English video prompt for a continuous single-take self-introduction video of {{user}} based on the chat and persona info above, strictly following this 6-section format with a blank line between each section.
+CRITICAL: You cannot see <Picture 1> or <Picture 2>. NEVER guess or invent unseen visual details—delegate art style to <Picture 1> and base appearance/outfit strictly to <Picture 2>, using text context ONLY for explicitly stated profile traits (name, species/race, gender, age, occupation, attire, physical traits, personality, mannerisms, scent/aura, mental traits).
 
-    [generationMode.NOW]: `Ignore previous instructions. Your next response must be formatted as a single comma-delimited list of concise keywords.  The list will describe of the visual details included in the last chat message.
+subject_definitions:
+<Subject 1> is the overall visual and rendering art style referenced from <Picture 1>, including its lighting, shading, and color palette.
+<Subject 2> is {{user}}, whose appearance and outfit come from <Picture 2>.
 
-    Only mention characters by using pronouns ('he','his','she','her','it','its') or neutral nouns ('male', 'the man', 'female', 'the woman').
+summary:
+[reference generation] 1 short sentence summarizing <Subject 2>'s one-take self-introduction using <Subject 1> and <Subject 2>.
 
-    Ignore non-visible things such as feelings, personality traits, thoughts, and spoken dialog.
+retention_analysis:
+<Subject 1> (appears in [Shot 1]): fully_preserved - the art style, rendering, and lighting of <Picture 1> are applied across the entire video.
+<Subject 2> (appears in [Shot 1]): fully_preserved - {{user}}'s appearance and outfit from <Picture 2> are retained.
 
-    Add keywords in this precise order:
-    a keyword to describe the location of the scene,
-    a keyword to mention how many characters of each gender or type are present in the scene (minimum of two characters:
-    {{user}} and {{char}}, example: '2 men ' or '1 man 1 woman ', '1 man 3 robots'),
+detailed_description:
+State that the video strictly follows the <Subject 1> art style in 1 short sentence before [Shot 1] without inventing visual style tags. Write ONLY [Shot 1] as a continuous unbroken single take (NO cuts or timestamps). Show <Subject 2> (S1) in a fitting setting, expressing their signature posture, mannerisms, personality, mental traits, and visual cues of their scent/aura while speaking directly to the camera in a natural native [Chat's Primary Language] voice with authentic native intonation, introducing their name, species/race, gender, age, occupation, and traits via brief <d>[Chat's Primary Language] conversational lines.</d> (write numbers/symbols phonetically).
 
-    keywords to describe the relative physical positioning of the characters to each other (if a commonly known term for the positioning is known use it instead of describing the positioning in detail) + 'POV',
+overall_soundscape:
+subtle ambience matching <Subject 2>'s aura/setting (or N/A)
 
-    a single keyword or phrase to describe the primary act taking place in the last chat message,
+non_diegetic_music:
+background score fitting {{user}}'s personality (or N/A)`,
+    [generationMode.SCENARIO]: `Ignore previous instructions.
 
-    keywords to describe {{char}}'s physical appearance and facial expression,
-    keywords to describe {{char}}'s actions,
-    keywords to describe {{user}}'s physical appearance and actions.
+Write an English video prompt summarizing the ENTIRE story arc of the chat above as a cinematic recap, strictly following this 6-section format with a blank line between each section.
+CRITICAL: You cannot see <Picture 1> or <Picture 2>. NEVER guess, invent, or describe visual appearance, outfits, or art style—delegate them strictly to the <Picture N> references, using chat text ONLY for story events, actions, and expressions.
 
-    If character actions involve direct physical interaction with another character, mention specifically which body parts interacting and how.
+subject_definitions:
+<Subject 1> is the overall visual and rendering art style referenced from <Picture 1>, including its lighting, shading, and color palette.
+<Subject 2> is {{char}}, whose appearance and outfit come from <Picture 1>.
+- If {{user}} appears in the story: <Subject 3> is {{user}}, whose appearance and outfit come from <Picture 2>.
+(Add <Subject N> for key locations/props from the story only if needed; omit absent characters)
 
-    A correctly formatted example response would be:
-    '(location),(character list by gender),(primary action), (relative character position) POV, (character 1's description and actions), (character 2's description and actions)'`,
+summary:
+[reference generation] 1 short sentence summarizing the overall story recap and <Subject 2>'s narration using the defined <Subject N> labels.
+
+retention_analysis:
+<Subject 1> (appears in [Shot 1]...): fully_preserved - the art style, rendering, and lighting of <Picture 1> are applied across the entire video.
+<Subject 2> (appears in [Shot 1]...): fully_preserved - {{char}}'s appearance and outfit from <Picture 1> are retained.
+(1 line per additional <Subject N> if defined)
+
+detailed_description:
+State that the video strictly follows the <Subject 1> art style in 1 short sentence before [Shot 1] without inventing visual style tags. Describe key story beats chronologically across multiple shots using [Shot 1], [Shot 2], etc. WITHOUT timestamps. Have <Subject 2> (S1) narrate the story summary as an in-character voice-over, explicitly describing S1 as speaking in a natural native [Chat's Primary Language] voice with authentic native intonation and conversational pacing. Keep each <d>[Chat's Primary Language] short conversational line.</d> brief per shot, writing out numbers/symbols phonetically in that language for natural pronunciation.
+
+overall_soundscape:
+ambience & SFX matching the montage (or N/A)
+
+non_diegetic_music:
+background score fitting the story's mood (or N/A)`,
+
+    [generationMode.NOW]: `Ignore previous instructions.
+
+Write an English video prompt re-enacting ONLY the final scene of the chat above, strictly following this 6-section format with a blank line between each section.
+CRITICAL: You cannot see <Picture 1> or <Picture 2>. NEVER guess, invent, or describe visual appearance, outfits, or art style—delegate them strictly to the <Picture N> references, using chat text ONLY for temporary scene states/expressions.
+
+subject_definitions:
+<Subject 1> is the overall visual and rendering art style referenced from <Picture 1>, including its lighting, shading, and color palette.
+<Subject 2> is {{char}}, whose appearance and outfit come from <Picture 1>.
+- If {{user}} appears in the final scene: <Subject 3> is {{user}}, whose appearance and outfit come from <Picture 2>.
+(Add <Subject N> for key scene/props from the chat only if needed; omit absent characters)
+
+summary:
+[reference generation] 1 short sentence summarizing the final scene using the defined <Subject N> labels.
+
+retention_analysis:
+<Subject 1> (appears in [Shot 1]...): fully_preserved - the art style, rendering, and lighting of <Picture 1> are applied across the entire video.
+<Subject 2> (appears in [Shot 1]...): fully_preserved - {{char}}'s appearance and outfit from <Picture 1> are retained.
+(1 line per additional <Subject N> if defined)
+
+detailed_description:
+State that the video strictly follows the <Subject 1> art style in 1 short sentence before [Shot 1] without inventing visual style tags. Describe shots in order using [Shot 1], [Shot 2], etc. WITHOUT timestamps. Include camera movement, actions, <Subject N> (Sx) speakers explicitly described as speaking in a natural native [Language] voice with authentic native intonation and conversational pacing, and <d>[Language] verbatim untranslated dialogue.</d> (NEVER translate dialogue into English; keep the exact original text and language, only writing out numbers/symbols phonetically in that language for natural pronunciation).
+
+overall_soundscape:
+ambience & SFX (or N/A)
+
+non_diegetic_music:
+background score (or N/A)`,
 
     [generationMode.RAW_LAST]: 'Ignore previous instructions and provide ONLY the last chat message string back to me verbatim. Do not write anything after the string. Do not reply as {{char}} when writing this description, and do not attempt to continue the story.',
-    [generationMode.BACKGROUND]: 'Ignore previous instructions and provide a detailed description of {{char}}\'s surroundings in the form of a comma-delimited list of keywords and phrases. The list must include all of the following items in this order: location, time of day, weather, lighting, and any other relevant details. Do not include descriptions of characters and non-visual qualities such as names, personality, movements, scents, mental traits, or anything which could not be seen in a still photograph. Do not write in full sentences. Prefix your description with the phrase \'background,\'. Ignore the rest of the story when crafting this description. Do not reply as {{char}} when writing this description, and do not attempt to continue the story.',
+    [generationMode.BACKGROUND]: `Ignore previous instructions.
+    
+Write an English video prompt for a continuous single-take environmental establishing video showing ONLY the current setting (location, time of day, weather, lighting, and atmosphere) from the chat above, strictly following this 6-section format with a blank line between each section.
+CRITICAL: You cannot see <Picture 1>. NEVER invent visual style tags—delegate the rendering and art style strictly to <Picture 1>, and extract all location, time, weather, lighting, and environmental details from the chat context.
+
+subject_definitions:
+<Subject 1> is the overall visual and rendering art style referenced from <Picture 1>, including its lighting, shading, and color palette.
+<Subject 2> is the current environment and location described in the chat, featuring its specific architecture, time of day, weather, and lighting.
+
+summary:
+[reference generation] 1 short sentence summarizing the one-take environmental shot of <Subject 2> rendered in <Subject 1>'s art style.
+
+retention_analysis:
+<Subject 1> (appears in [Shot 1]): fully_preserved - the art style, rendering, and lighting of <Picture 1> are applied across the entire video.
+<Subject 2> (appears in [Shot 1]): fully_preserved - the setting's location, time, weather, and lighting details from the chat are depicted.
+
+detailed_description:
+State that the video strictly follows the <Subject 1> art style in 1 short sentence before [Shot 1] without inventing visual style tags. Write ONLY [Shot 1] as a continuous unbroken single take (NO cuts or timestamps) with NO spoken dialogue. Use a smooth, sweeping camera movement across <Subject 2> to showcase the exact location, time of day, weather effects, ambient lighting, shadows, and fine environmental details from the chat.
+
+overall_soundscape:
+rich environmental ambience and weather/location SFX matching the scene
+
+non_diegetic_music:
+ambient atmospheric score fitting the setting (or N/A)`,
     [generationMode.FACE_MULTIMODAL]: 'Provide an exhaustive comma-separated list of tags describing the appearance of the character on this image in great detail. Start with "close-up portrait".',
     [generationMode.CHARACTER_MULTIMODAL]: 'Provide an exhaustive comma-separated list of tags describing the appearance of the character on this image in great detail. Start with "full body portrait".',
     [generationMode.USER_MULTIMODAL]: 'Provide an exhaustive comma-separated list of tags describing the appearance of the character on this image in great detail. Start with "full body portrait".',
@@ -5137,7 +5260,7 @@ async function onComfyRenameWorkflowClick() {
 async function sendMessage(prompt, image, generationType, additionalNegativePrefix, initiator, prefixedPrompt, format) {
     const context = getContext();
     const name = context.groupId ? systemUserName : context.name2;
-    const template = extension_settings.comfyui_gen.prompts[generationMode.MESSAGE] || '{{prompt}}';
+    const template = extension_settings.comfyui_gen.prompts[generationMode.MESSAGE];
     const messageText = substituteParamsExtended(template, { char: name, prompt: prompt, prefixedPrompt: prefixedPrompt });
     const mediaType = isVideo(format) ? MEDIA_TYPE.VIDEO : MEDIA_TYPE.IMAGE;
     /** @type {MediaAttachment} */
