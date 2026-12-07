@@ -6,10 +6,14 @@ import {
     eventSource,
     formatCharacterAvatar,
     generateQuietPrompt,
+    getBiasStrings,
     getCharacterAvatar,
     getCurrentChatId,
     getRequestHeaders,
     getUserAvatar,
+    main_api,
+    name1,
+    name2,
     saveSettingsDebounced,
     settingsReady,
     substituteParams,
@@ -46,6 +50,7 @@ import { getMessageTimeStamp, humanizedDateTime } from '../../../RossAscends-mod
 import { SECRET_KEYS, secret_state } from '../../../secrets.js';
 import { getNovelAnlas, getNovelUnlimitedImageGeneration, loadNovelSubscriptionData } from '../../../nai-settings.js';
 import { getMultimodalCaption } from '../../shared.js';
+import { formatInstructModePrompt } from '../../../instruct-mode.js';
 import { SlashCommandParser } from '../../../slash-commands/SlashCommandParser.js';
 import { SlashCommand } from '../../../slash-commands/SlashCommand.js';
 import {
@@ -1124,6 +1129,16 @@ function onADetailerFaceChange() {
 }
 
 const resolutionOptions = {
+    sd_res_320x320: { width: 320, height: 320, name: translate('320x320 (1:1, icons, 0.1MP)', 'sd_res_320x320') },
+    sd_res_384x288: { width: 384, height: 288, name: translate('384x288 (4:3, icons, 0.1MP)', 'sd_res_384x288') },
+    sd_res_288x384: { width: 288, height: 384, name: translate('288x384 (3:4, icons, 0.1MP)', 'sd_res_288x384') },
+    sd_res_416x256: { width: 416, height: 256, name: translate('416x256 (16:9, icons, 0.1MP)', 'sd_res_416x256') },
+    sd_res_256x416: { width: 256, height: 416, name: translate('256x416 (9:16, icons, 0.1MP)', 'sd_res_256x416') },
+    sd_res_448x448: { width: 448, height: 448, name: translate('448x448 (1:1, icons, 0.2MP)', 'sd_res_448x448') },
+    sd_res_544x384: { width: 544, height: 384, name: translate('544x384 (4:3, icons, 0.2MP)', 'sd_res_544x384') },
+    sd_res_384x544: { width: 384, height: 544, name: translate('384x544 (3:4, icons, 0.2MP)', 'sd_res_384x544') },
+    sd_res_608x352: { width: 608, height: 352, name: translate('608x352 (16:9, icons, 0.2MP)', 'sd_res_608x352') },
+    sd_res_352x608: { width: 352, height: 608, name: translate('352x608 (9:16, icons, 0.2MP)', 'sd_res_352x608') },
     sd_res_512x512: { width: 512, height: 512, name: translate('512x512 (1:1, icons, profile pictures)', 'sd_res_512x512') },
     sd_res_600x600: { width: 600, height: 600, name: translate('600x600 (1:1, icons, profile pictures)', 'sd_res_600x600') },
     sd_res_512x768: { width: 512, height: 768, name: translate('512x768 (2:3, vertical character card)', 'sd_res_512x768') },
@@ -3389,7 +3404,53 @@ function getUserAvatarUrl() {
  */
 async function generatePrompt(quietPrompt) {
     const toast = toastr.info('Generating image prompt with an LLM...', 'Image Generation');
-    const reply = await generateQuietPrompt({ quietPrompt });
+    const marker = `__COMFYUI_GEN_PROMPT_${Date.now()}_${Math.random().toString(36).slice(2)}__`;
+    const useInstructFormatting = power_user.instruct.enabled && main_api !== 'openai' && main_api !== 'novel';
+    const promptBias = useInstructFormatting ? getBiasStrings('', 'quiet').promptBias : '';
+    const systemPrefix = useInstructFormatting
+        ? formatInstructModePrompt('', false, promptBias, name1, name2, true, false)
+        : '';
+    const assistantPrefix = useInstructFormatting
+        ? formatInstructModePrompt('', false, promptBias, name1, name2, true, true)
+        : '';
+    const onPromptReady = (eventData) => {
+        if (typeof eventData.prompt !== 'string' || !eventData.prompt.includes(marker)) {
+            return;
+        }
+
+        let prompt = eventData.prompt.replaceAll(marker, '');
+        if (useInstructFormatting) {
+            if (systemPrefix && prompt.endsWith(systemPrefix)) {
+                prompt = prompt.slice(0, -systemPrefix.length) + assistantPrefix;
+            } else if (systemPrefix) {
+                console.warn('ComfyUI prompt: Could not replace the quiet prefix with the assistant prefix.');
+            } else {
+                prompt += assistantPrefix;
+            }
+        }
+        eventData.prompt = prompt;
+    };
+    const onChatPromptReady = (eventData) => {
+        if (!Array.isArray(eventData.chat)) {
+            return;
+        }
+
+        for (const message of eventData.chat) {
+            if (typeof message.content === 'string') {
+                message.content = message.content.replaceAll(marker, '');
+            }
+        }
+    };
+
+    eventSource.on(event_types.GENERATE_AFTER_COMBINE_PROMPTS, onPromptReady);
+    eventSource.on(event_types.CHAT_COMPLETION_PROMPT_READY, onChatPromptReady);
+    let reply;
+    try {
+        reply = await generateQuietPrompt({ quietPrompt: `${quietPrompt}\n${marker}` });
+    } finally {
+        eventSource.removeListener(event_types.GENERATE_AFTER_COMBINE_PROMPTS, onPromptReady);
+        eventSource.removeListener(event_types.CHAT_COMPLETION_PROMPT_READY, onChatPromptReady);
+    }
     const processedReply = processReply(reply);
     toastr.clear(toast);
 
