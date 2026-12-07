@@ -14,6 +14,12 @@ This is a personal, unofficial project. It is not an official SillyTavern extens
 
 Place this repository's contents in `public/scripts/extensions/third-party/comfyui-gen` inside a SillyTavern installation.
 
+## Image and video profiles
+
+Choose **Image** or **Video** in the extension settings to edit that profile's generation options, prompt templates, and ComfyUI workflow. Duration is available only in the Video profile. The ComfyUI server connection settings are shared. Video generation requires the ComfyUI source.
+
+On upgrade, existing shared generation settings and prompt templates are retained in the Video profile. The Image profile starts with the built-in Stable Diffusion image prompt templates and default generation settings.
+
 ## License
 
 This derivative work is distributed under the GNU Affero General Public License, version 3 (AGPL-3.0), consistent with the SillyTavern project it is based on. See [LICENSE](./LICENSE).

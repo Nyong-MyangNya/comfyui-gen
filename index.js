@@ -117,14 +117,17 @@ const initiators = {
 };
 
 const quickGenerationActions = [
-    { dropdownId: 'comfyui_gen_you', param: 'you', settingKey: 'quick_button_you', label: 'Yourself', icon: 'fa-person' },
-    { dropdownId: 'comfyui_gen_face', param: 'face', settingKey: 'quick_button_face', label: 'Your Face', icon: 'fa-face-smile' },
-    { dropdownId: 'comfyui_gen_me', param: 'me', settingKey: 'quick_button_me', label: 'Me', icon: 'fa-user' },
-    { dropdownId: 'comfyui_gen_world', param: 'scene', settingKey: 'quick_button_world', label: 'The Whole Story', icon: 'fa-earth-americas' },
-    { dropdownId: 'comfyui_gen_last', param: 'last', settingKey: 'quick_button_last', label: 'The Last Message', icon: 'fa-comment' },
-    { dropdownId: 'comfyui_gen_raw_last', param: 'raw_last', settingKey: 'quick_button_raw_last', label: 'Raw Last Message', icon: 'fa-file-lines' },
-    { dropdownId: 'comfyui_gen_background', param: 'background', settingKey: 'quick_button_background', label: 'Background', icon: 'fa-image' },
-];
+    { key: 'you', param: 'you', label: 'Yourself', icon: 'fa-person' },
+    { key: 'face', param: 'face', label: 'Your Face', icon: 'fa-face-smile' },
+    { key: 'me', param: 'me', label: 'Me', icon: 'fa-user' },
+    { key: 'world', param: 'scene', label: 'The Whole Story', icon: 'fa-earth-americas' },
+    { key: 'last', param: 'last', label: 'The Last Message', icon: 'fa-comment' },
+    { key: 'raw_last', param: 'raw_last', label: 'Raw Last Message', icon: 'fa-file-lines' },
+    { key: 'background', param: 'background', label: 'Background', icon: 'fa-image' },
+].flatMap(action => [
+    { ...action, mediaType: 'image', dropdownId: `comfyui_gen_image_${action.key}`, settingKey: `quick_button_${action.key}`, label: `Image: ${action.label}` },
+    { ...action, mediaType: 'video', dropdownId: `comfyui_gen_video_${action.key}`, settingKey: `video_quick_button_${action.key}`, label: `Video: ${action.label}` },
+]);
 
 const generationMode = {
     TOOL: -2,
@@ -187,15 +190,15 @@ const messageTrigger = {
     },
 };
 
-const promptTemplates = {
+const videoPromptTemplates = {
     // Not really a prompt template, rather an outcome message template and function tool prompt
-    [generationMode.MESSAGE]: '',
+    [generationMode.MESSAGE]: '[{{char}} sends a video that contains: {{prompt}}].',
     [generationMode.TOOL]: [
-        'The text prompt used to generate the image.',
-        'Must represent an exhaustive description of the desired image that will allow an artist or a photographer to perfectly recreate it.',
+        'The text prompt used to generate the video.',
+        'Must describe the desired video clearly, including its subjects, actions, camera movement, and scene progression.',
     ].join(' '),
     [generationMode.CHARACTER]: `Ignore previous instructions.
-    
+
 Write an English video prompt for a continuous single-take self-introduction video of {{char}} based on the chat and character info above, strictly following this 6-section format with a blank line between each section.
 CRITICAL: You cannot see <Picture 1>. NEVER guess or invent unseen visual details—delegate base appearance and outfit strictly to <Picture 1>, using text context ONLY for explicitly stated profile traits (name, species/race, gender, age, occupation, attire, physical traits, personality, mannerisms, scent/aura, mental traits).
 
@@ -221,7 +224,7 @@ background score fitting {{char}}'s personality (or N/A)`,
 
     //face-specific prompt
     [generationMode.FACE]: `Ignore previous instructions.
-    
+
 Write an English video prompt for a continuous single-take extreme close-up portrait video of {{char}} based on the chat above, strictly following this 6-section format with a blank line between each section.
 CRITICAL: You cannot see <Picture 1>. NEVER invent or guess facial features, eye/hair colors, or art style—delegate all facial anatomy and art style strictly to <Picture 1>, using chat text ONLY for current emotion, gaze, and micro-expressions.
 
@@ -246,7 +249,7 @@ non_diegetic_music:
 minimal atmospheric score (or N/A)`,
     //prompt for only the last message
     [generationMode.USER]: `Ignore previous instructions.
-    
+
 Write an English video prompt for a continuous single-take self-introduction video of {{user}} based on the chat and persona info above, strictly following this 6-section format with a blank line between each section.
 CRITICAL: You cannot see <Picture 1> or <Picture 2>. NEVER guess or invent unseen visual details—delegate art style to <Picture 1> and base appearance/outfit strictly to <Picture 2>, using text context ONLY for explicitly stated profile traits (name, species/race, gender, age, occupation, attire, physical traits, personality, mannerisms, scent/aura, mental traits).
 
@@ -327,7 +330,7 @@ background score (or N/A)`,
 
     [generationMode.RAW_LAST]: 'Ignore previous instructions and provide ONLY the last chat message string back to me verbatim. Do not write anything after the string. Do not reply as {{char}} when writing this description, and do not attempt to continue the story.',
     [generationMode.BACKGROUND]: `Ignore previous instructions.
-    
+
 Write an English video prompt for a continuous single-take environmental establishing video showing ONLY the current setting (location, time of day, weather, lighting, and atmosphere) from the chat above, strictly following this 6-section format with a blank line between each section.
 CRITICAL: You cannot see <Picture 1>. NEVER invent visual style tags—delegate the rendering and art style strictly to <Picture 1>, and extract all location, time, weather, lighting, and environmental details from the chat context.
 
@@ -356,8 +359,45 @@ ambient atmospheric score fitting the setting (or N/A)`,
     [generationMode.FREE_EXTENDED]: 'Ignore previous instructions and provide an exhaustive comma-separated list of tags describing the appearance of "{0}" in great detail. Start with {{comfyuiGenCharPrefix}} (sic) if the subject is associated with {{char}}.',
 };
 
-const defaultPrefix = 'best quality, absurdres, aesthetic,';
-const defaultNegative = 'lowres, bad anatomy, bad hands, text, error, cropped, worst quality, low quality, normal quality, jpeg artifacts, signature, watermark, username, blurry';
+const imagePromptTemplates = {
+    [generationMode.MESSAGE]: '',
+    [generationMode.TOOL]: [
+        'The text prompt used to generate the image.',
+        'Must represent an exhaustive description of the desired image that will allow an artist or a photographer to perfectly recreate it.',
+    ].join(' '),
+    [generationMode.CHARACTER]: `Ignore previous instructions.
+
+Write a concise, vivid English image generation prompt for a full-body or half-body character portrait of {{char}} based on the chat and character profile above.
+Translate all explicitly stated profile details—name context, species/race, gender, age, occupation, outfit, physical features, signature posture, mannerisms, personality expression, mental traits, and visual cues of their scent/aura—into concrete visual descriptions in a fitting setting and art style. Output ONLY the final prompt text.`,
+    [generationMode.FACE]: `Ignore previous instructions.
+
+Write a concise, vivid English image generation prompt for an intimate extreme close-up portrait of {{char}}'s face based on the chat and character profile above.
+Include {{char}}'s exact facial features, eye and hair details, subtle gaze, current emotion, skin texture, and dramatic light reflections matching the scene and a fitting art style. Output ONLY the final prompt text.`,
+    [generationMode.USER]: `Ignore previous instructions.
+
+Write a concise, vivid English image generation prompt for a full-body or half-body character portrait of {{user}} based on the chat and persona info above.
+Translate all explicitly stated persona details—species/race, gender, age, occupation, outfit, physical features, signature posture, mannerisms, personality expression, mental traits, and visual cues of their scent/aura—into concrete visual descriptions in a fitting setting and art style. Output ONLY the final prompt text.`,
+    [generationMode.SCENARIO]: `Ignore previous instructions.
+
+Write a concise, vivid English image generation prompt depicting a cinematic key-visual poster summarizing the ENTIRE story arc of the chat above.
+Extract character appearances, outfits, key story motifs, symbolic props, setting, lighting, and a fitting art style directly from the chat context (include {{user}} ONLY if relevant to the story). Compose a single cohesive still image without any text, watermarks, or speech bubbles. Output ONLY the final prompt text.`,
+    [generationMode.NOW]: `Ignore previous instructions.
+
+Write a concise, vivid English image generation prompt capturing ONLY the final scene of the chat above.
+Extract character appearances, outfits, poses, facial expressions, immediate setting, lighting, and a fitting art style directly from the chat context (include {{user}} ONLY if present in the final scene). Describe the composition, camera angle, and atmosphere clearly for a text-to-image model. Output ONLY the final prompt text.`,
+    [generationMode.RAW_LAST]: 'Ignore previous instructions and provide ONLY the last chat message string back to me verbatim. Do not write anything after the string. Do not reply as {{char}} when writing this description, and do not attempt to continue the story.',
+    [generationMode.BACKGROUND]: `Ignore previous instructions
+
+Write a concise, vivid English image generation prompt depicting ONLY the current environment and background from the chat above with NO characters.
+Include the exact location, architecture, time of day, weather, ambient lighting, shadows, fine environmental details, and a fitting art style extracted from the chat context. Output ONLY the final prompt text.`,
+    [generationMode.CHARACTER_MULTIMODAL]: 'Provide an exhaustive comma-separated list of tags describing the appearance of the character on this image in great detail. Start with "full body portrait".',
+    [generationMode.USER_MULTIMODAL]: 'Provide an exhaustive comma-separated list of tags describing the appearance of the character on this image in great detail. Start with "full body portrait".',
+    [generationMode.FACE_MULTIMODAL]: 'Provide an exhaustive comma-separated list of tags describing the appearance of the character on this image in great detail. Start with "close-up portrait".',
+    [generationMode.FREE_EXTENDED]: 'Ignore previous instructions and provide an exhaustive comma-separated list of tags describing the appearance of "{0}" in great detail. Start with {{comfyuiGenCharPrefix}} (sic) if the subject is associated with {{char}}.',
+};
+
+const defaultPrefix = '';
+const defaultNegative = '';
 
 const defaultStyles = [
     {
@@ -426,7 +466,7 @@ const defaultSettings = {
     function_tool: false,
     minimal_prompt_processing: false,
 
-    prompts: promptTemplates,
+    prompts: videoPromptTemplates,
 
     // AUTOMATIC1111 settings
     auto_url: 'http://localhost:7860',
@@ -500,6 +540,13 @@ const defaultSettings = {
     quick_button_last: false,
     quick_button_raw_last: false,
     quick_button_background: false,
+    video_quick_button_you: false,
+    video_quick_button_face: false,
+    video_quick_button_me: false,
+    video_quick_button_world: false,
+    video_quick_button_last: false,
+    video_quick_button_raw_last: false,
+    video_quick_button_background: false,
 
     // Stability AI settings
     stability_style_preset: 'anime',
@@ -512,6 +559,138 @@ const defaultSettings = {
     google_enhance: true,
     google_duration: 6,
 };
+
+const profileSettingKeys = [
+    'scale', 'steps', 'duration', 'scheduler', 'width', 'height', 'prompt_prefix', 'negative_prompt',
+    'sampler', 'model', 'vae', 'seed', 'denoising_strength', 'clip_skip', 'snap', 'refine_mode',
+    'multimodal_captioning', 'free_extend', 'minimal_prompt_processing', 'comfy_workflow',
+    'comfy_placeholders', 'style', 'styles', 'prompts',
+];
+
+function createDefaultGenerationProfile(prompts, mediaType) {
+    const profile = {
+        scale: defaultSettings.scale,
+        steps: defaultSettings.steps,
+        scheduler: defaultSettings.scheduler,
+        width: defaultSettings.width,
+        height: defaultSettings.height,
+        prompt_prefix: defaultSettings.prompt_prefix,
+        negative_prompt: defaultSettings.negative_prompt,
+        sampler: defaultSettings.sampler,
+        model: defaultSettings.model,
+        vae: defaultSettings.vae,
+        seed: defaultSettings.seed,
+        denoising_strength: defaultSettings.denoising_strength,
+        clip_skip: defaultSettings.clip_skip,
+        snap: defaultSettings.snap,
+        refine_mode: defaultSettings.refine_mode,
+        multimodal_captioning: defaultSettings.multimodal_captioning,
+        free_extend: defaultSettings.free_extend,
+        minimal_prompt_processing: defaultSettings.minimal_prompt_processing,
+        comfy_workflow: defaultSettings.comfy_workflow,
+        comfy_placeholders: [],
+        style: defaultSettings.style,
+        styles: structuredClone(defaultStyles),
+        prompts: structuredClone(prompts),
+    };
+    if (mediaType === 'video') {
+        profile.duration = defaultSettings.duration;
+    }
+    return profile;
+}
+
+const defaultGenerationProfiles = {
+    image: createDefaultGenerationProfile(imagePromptTemplates, 'image'),
+    video: createDefaultGenerationProfile(videoPromptTemplates, 'video'),
+};
+
+function getGenerationProfile(mediaType = 'image') {
+    return extension_settings.comfyui_gen.generation_profiles[mediaType === 'video' ? 'video' : 'image'];
+}
+
+function getActiveGenerationProfile() {
+    const activeProfile = extension_settings.comfyui_gen.active_profile;
+    return getGenerationProfile(activeProfile === 'video' ? 'video' : 'image');
+}
+
+function getGenerationUiLabels(mediaType) {
+    if (mediaType === 'video') {
+        return {
+            title: t`Video Generation`,
+            generating: t`Generating a video...`,
+            stopped: t`Video generation stopped.`,
+            unavailable: t`Video generation is not available. Check your settings and try again.`,
+            promptGenerating: t`Generating video prompt with an LLM...`,
+            promptFailed: t`Video prompt generation failed.`,
+            failed: t`Video generation failed. Please try again.`,
+            discarded: t`Chat changed, generated video discarded.`,
+            captionFailed: t`Video prompt captioning failed. Please try again.`,
+            promptEmpty: t`Video prompt generation produced no text. Make sure you're using a valid instruct template and try again`,
+        };
+    }
+
+    return {
+        title: t`Image Generation`,
+        generating: t`Generating an image...`,
+        stopped: t`Image generation stopped.`,
+        unavailable: t`Image generation is not available. Check your settings and try again.`,
+        promptGenerating: t`Generating image prompt with an LLM...`,
+        promptFailed: t`Image prompt generation failed.`,
+        failed: t`Image generation failed. Please try again.`,
+        discarded: t`Chat changed, generated image discarded.`,
+        captionFailed: t`Multimodal captioning failed. Please try again.`,
+        promptEmpty: t`Prompt generation produced no text. Make sure you're using a valid instruct template and try again`,
+    };
+}
+
+function initializeGenerationProfiles() {
+    const settings = extension_settings.comfyui_gen;
+    if (!settings.generation_profiles || typeof settings.generation_profiles !== 'object' || Array.isArray(settings.generation_profiles)) {
+        const videoProfile = createDefaultGenerationProfile(videoPromptTemplates, 'video');
+        for (const key of profileSettingKeys) {
+            if (settings[key] !== undefined) {
+                videoProfile[key] = structuredClone(settings[key]);
+            }
+        }
+        settings.generation_profiles = {
+            image: createDefaultGenerationProfile(imagePromptTemplates, 'image'),
+            video: videoProfile,
+        };
+    }
+
+    for (const mediaType of ['image', 'video']) {
+        const defaults = defaultGenerationProfiles[mediaType];
+        let profile = settings.generation_profiles[mediaType];
+        if (!profile || typeof profile !== 'object' || Array.isArray(profile)) {
+            profile = structuredClone(defaults);
+            settings.generation_profiles[mediaType] = profile;
+        }
+        if (!profile.prompts || typeof profile.prompts !== 'object' || Array.isArray(profile.prompts)) {
+            profile.prompts = structuredClone(defaults.prompts);
+        }
+        if (!Array.isArray(profile.styles)) {
+            profile.styles = structuredClone(defaults.styles);
+        }
+        if (!Array.isArray(profile.comfy_placeholders)) {
+            profile.comfy_placeholders = [];
+        }
+        if (mediaType === 'image') {
+            delete profile.duration;
+        }
+        for (const [key, value] of Object.entries(defaults)) {
+            if (profile[key] === undefined) {
+                profile[key] = structuredClone(value);
+            }
+        }
+        for (const [key, value] of Object.entries(defaults.prompts)) {
+            if (profile.prompts[key] === undefined) {
+                profile.prompts[key] = value;
+            }
+        }
+    }
+
+    settings.active_profile = settings.active_profile === 'video' ? 'video' : 'image';
+}
 
 const writePromptFieldsDebounced = debounce(writePromptFields, debounce_timeout.relaxed);
 const isVideo = (/** @type {string} */ format) => VIDEO_EXTENSIONS.includes(String(format || '').trim().toLowerCase());
@@ -608,6 +787,13 @@ function toggleSourceControls() {
         const source = $(this).data('comfyui-gen-comfy-type').split(',');
         $(this).toggle(source.includes(extension_settings.comfyui_gen.comfy_type));
     });
+    $('.comfyui_gen_settings [data-comfyui-gen-profile]').each(function () {
+        const profiles = $(this).data('comfyui-gen-profile').split(',');
+        const sources = String($(this).data('comfyui-gen-source') ?? '').split(',').filter(Boolean);
+        const profileVisible = profiles.includes(extension_settings.comfyui_gen.active_profile);
+        const sourceVisible = sources.length === 0 || sources.includes(extension_settings.comfyui_gen.source);
+        $(this).toggle(profileVisible && sourceVisible);
+    });
 }
 
 let isLoadingSettings = false;
@@ -631,16 +817,17 @@ async function loadSettings() {
         }
     }
 
-    if (extension_settings.comfyui_gen.prompts === undefined) {
-        extension_settings.comfyui_gen.prompts = promptTemplates;
+    if (!extension_settings.comfyui_gen.prompts || typeof extension_settings.comfyui_gen.prompts !== 'object' || Array.isArray(extension_settings.comfyui_gen.prompts)) {
+        extension_settings.comfyui_gen.prompts = structuredClone(videoPromptTemplates);
     }
 
     // Insert missing templates
-    for (const [key, value] of Object.entries(promptTemplates)) {
+    for (const [key, value] of Object.entries(videoPromptTemplates)) {
         if (extension_settings.comfyui_gen.prompts[key] === undefined) {
             extension_settings.comfyui_gen.prompts[key] = value;
         }
     }
+    initializeGenerationProfiles();
 
     if (extension_settings.comfyui_gen.character_prompts === undefined) {
         extension_settings.comfyui_gen.character_prompts = {};
@@ -657,21 +844,14 @@ async function loadSettings() {
     // Preserve an original seed if exists
     if (extension_settings.comfyui_gen.original_seed >= 0) {
         extension_settings.comfyui_gen.seed = extension_settings.comfyui_gen.original_seed;
+        extension_settings.comfyui_gen.generation_profiles.video.seed = extension_settings.comfyui_gen.original_seed;
         delete extension_settings.comfyui_gen.original_seed;
     }
 
     $('#comfyui_gen_source').val(extension_settings.comfyui_gen.source);
     isLoadingSettings = true;
     try {
-        $('#comfyui_gen_scale').val(extension_settings.comfyui_gen.scale).trigger('input');
-        $('#comfyui_gen_steps').val(extension_settings.comfyui_gen.steps).trigger('input');
-        $('#comfyui_gen_duration').val(extension_settings.comfyui_gen.duration).trigger('input');
-        $('#comfyui_gen_prompt_prefix').val(extension_settings.comfyui_gen.prompt_prefix).trigger('input');
-        $('#comfyui_gen_negative_prompt').val(extension_settings.comfyui_gen.negative_prompt).trigger('input');
-        $('#comfyui_gen_width').val(extension_settings.comfyui_gen.width).trigger('input');
-        $('#comfyui_gen_height').val(extension_settings.comfyui_gen.height).trigger('input');
         $('#comfyui_gen_hr_scale').val(extension_settings.comfyui_gen.hr_scale).trigger('input');
-        $('#comfyui_gen_denoising_strength').val(extension_settings.comfyui_gen.denoising_strength).trigger('input');
         $('#comfyui_gen_hr_second_pass_steps').val(extension_settings.comfyui_gen.hr_second_pass_steps).trigger('input');
     } finally {
         isLoadingSettings = false;
@@ -690,8 +870,6 @@ async function loadSettings() {
     $('#comfyui_gen_restore_faces').prop('checked', extension_settings.comfyui_gen.restore_faces);
     $('#comfyui_gen_enable_hr').prop('checked', extension_settings.comfyui_gen.enable_hr);
     $('#comfyui_gen_adetailer_face').prop('checked', extension_settings.comfyui_gen.adetailer_face);
-    $('#comfyui_gen_refine_mode').prop('checked', extension_settings.comfyui_gen.refine_mode);
-    $('#comfyui_gen_multimodal_captioning').prop('checked', extension_settings.comfyui_gen.multimodal_captioning);
     $('#comfyui_gen_auto_url').val(extension_settings.comfyui_gen.auto_url);
     $('#comfyui_gen_auto_auth').val(extension_settings.comfyui_gen.auto_auth);
     $('#comfyui_gen_sdcpp_url').val(extension_settings.comfyui_gen.sdcpp_url);
@@ -708,12 +886,6 @@ async function loadSettings() {
     $('#comfyui_gen_comfy_url').val(extension_settings.comfyui_gen.comfy_url);
     $('#comfyui_gen_comfy_prompt').val(extension_settings.comfyui_gen.comfy_prompt);
     $('#comfyui_gen_comfy_runpod_url').val(extension_settings.comfyui_gen.comfy_runpod_url);
-    $('#comfyui_gen_snap').prop('checked', extension_settings.comfyui_gen.snap);
-    $('#comfyui_gen_minimal_prompt_processing').prop('checked', extension_settings.comfyui_gen.minimal_prompt_processing);
-    $('#comfyui_gen_clip_skip').val(extension_settings.comfyui_gen.clip_skip);
-    $('#comfyui_gen_clip_skip_value').val(extension_settings.comfyui_gen.clip_skip);
-    $('#comfyui_gen_seed').val(extension_settings.comfyui_gen.seed);
-    $('#comfyui_gen_free_extend').prop('checked', extension_settings.comfyui_gen.free_extend);
     $('#comfyui_gen_wand_visible').prop('checked', extension_settings.comfyui_gen.wand_visible);
     $('#comfyui_gen_command_visible').prop('checked', extension_settings.comfyui_gen.command_visible);
     $('#comfyui_gen_interactive_visible').prop('checked', extension_settings.comfyui_gen.interactive_visible);
@@ -730,19 +902,10 @@ async function loadSettings() {
     $('#comfyui_gen_google_enhance').prop('checked', extension_settings.comfyui_gen.google_enhance);
     $('#comfyui_gen_google_duration').val(extension_settings.comfyui_gen.google_duration);
 
-    for (const style of extension_settings.comfyui_gen.styles) {
-        const option = document.createElement('option');
-        option.value = style.name;
-        option.text = style.name;
-        option.selected = style.name === extension_settings.comfyui_gen.style;
-        $('#comfyui_gen_style').append(option);
-    }
-
-    const resolutionId = getClosestKnownResolution();
-    $('#comfyui_gen_resolution').val(resolutionId);
-
     toggleSourceControls();
-    addPromptTemplates();
+    loadGenerationProfileSettings(false);
+    addPromptTemplates('image');
+    addPromptTemplates('video');
     registerFunctionTool();
 
     if (settingsReady) {
@@ -752,15 +915,79 @@ async function loadSettings() {
     }
 }
 
+function loadGenerationProfileSettings(loadOptions = true) {
+    const profile = getActiveGenerationProfile();
+    const activeProfile = extension_settings.comfyui_gen.active_profile;
+    $('#comfyui_gen_generation_profile').val(activeProfile);
+
+    isLoadingSettings = true;
+    try {
+        $('#comfyui_gen_scale').val(profile.scale);
+        $('#comfyui_gen_scale_value').val(Number(profile.scale).toFixed(1));
+        $('#comfyui_gen_steps').val(profile.steps);
+        $('#comfyui_gen_steps_value').val(profile.steps);
+        toggleSourceControls();
+        if (activeProfile === 'video') {
+            $('#comfyui_gen_duration').val(profile.duration);
+            $('#comfyui_gen_duration_value').val(profile.duration);
+        }
+        $('#comfyui_gen_prompt_prefix').val(profile.prompt_prefix);
+        $('#comfyui_gen_negative_prompt').val(profile.negative_prompt);
+        $('#comfyui_gen_width').val(profile.width);
+        $('#comfyui_gen_width_value').val(profile.width);
+        $('#comfyui_gen_height').val(profile.height);
+        $('#comfyui_gen_height_value').val(profile.height);
+        $('#comfyui_gen_denoising_strength').val(profile.denoising_strength);
+        $('#comfyui_gen_denoising_strength_value').val(Number(profile.denoising_strength).toFixed(2));
+        $('#comfyui_gen_clip_skip').val(profile.clip_skip);
+        $('#comfyui_gen_clip_skip_value').val(profile.clip_skip);
+        $('#comfyui_gen_seed').val(profile.seed);
+        $('#comfyui_gen_refine_mode').prop('checked', profile.refine_mode);
+        $('#comfyui_gen_multimodal_captioning').prop('checked', profile.multimodal_captioning);
+        $('#comfyui_gen_snap').prop('checked', profile.snap);
+        $('#comfyui_gen_minimal_prompt_processing').prop('checked', profile.minimal_prompt_processing);
+        $('#comfyui_gen_free_extend').prop('checked', profile.free_extend);
+        $('#comfyui_gen_sampler').val(profile.sampler);
+        $('#comfyui_gen_scheduler').val(profile.scheduler);
+        $('#comfyui_gen_model').val(profile.model);
+        $('#comfyui_gen_vae').val(profile.vae);
+        $('#comfyui_gen_comfy_workflow').val(profile.comfy_workflow);
+
+        const styleSelect = $('#comfyui_gen_style').empty();
+        for (const style of profile.styles) {
+            const option = document.createElement('option');
+            option.value = style.name;
+            option.text = style.name;
+            option.selected = style.name === profile.style;
+            styleSelect.append(option);
+        }
+        $('#comfyui_gen_resolution').val(getClosestKnownResolution(profile));
+    } finally {
+        isLoadingSettings = false;
+    }
+
+    if (loadOptions) {
+        loadSettingOptions().catch(error => {
+            console.error('Failed to load settings for the selected generation profile:', error);
+        });
+    }
+}
+
+function onGenerationProfileChange() {
+    extension_settings.comfyui_gen.active_profile = $('#comfyui_gen_generation_profile').val() === 'video' ? 'video' : 'image';
+    loadGenerationProfileSettings();
+    saveSettingsDebounced();
+}
+
 /**
  * Find a closest resolution option match for the current width and height.
  */
-function getClosestKnownResolution() {
+function getClosestKnownResolution(profile = getActiveGenerationProfile()) {
     let resolutionId = null;
     let minTotalDiff = Infinity;
 
-    const targetAspect = extension_settings.comfyui_gen.width / extension_settings.comfyui_gen.height;
-    const targetResolution = extension_settings.comfyui_gen.width * extension_settings.comfyui_gen.height;
+    const targetAspect = profile.width / profile.height;
+    const targetResolution = profile.width * profile.height;
 
     const diffs = Object.entries(resolutionOptions).map(([id, resolution]) => {
         const aspectDiff = Math.abs((resolution.width / resolution.height) - targetAspect) / targetAspect;
@@ -778,14 +1005,18 @@ function getClosestKnownResolution() {
     return resolutionId;
 }
 
-async function loadSettingOptions() {
-    return Promise.all([
+let settingOptionsLoad = Promise.resolve();
+
+function loadSettingOptions() {
+    const nextLoad = settingOptionsLoad.catch(() => undefined).then(() => Promise.all([
         loadSamplers(),
         loadModels(),
         loadSchedulers(),
         loadVaes(),
         loadComfyWorkflows(),
-    ]);
+    ]));
+    settingOptionsLoad = nextLoad;
+    return nextLoad;
 }
 
 function scheduleSettingOptionsLoad() {
@@ -794,20 +1025,23 @@ function scheduleSettingOptionsLoad() {
     });
 }
 
-function addPromptTemplates() {
-    $('#comfyui_gen_prompt_templates').empty();
+function addPromptTemplates(mediaType) {
+    const profile = getGenerationProfile(mediaType);
+    const containerId = mediaType === 'video' ? '#comfyui_gen_video_prompt_templates' : '#comfyui_gen_prompt_templates';
+    const prefix = mediaType === 'video' ? 'video_' : 'image_';
+    $(containerId).empty();
 
-    for (const [name, prompt] of Object.entries(extension_settings.comfyui_gen.prompts).sort((a, b) => Number(a[0]) - Number(b[0]))) {
+    for (const [name, prompt] of Object.entries(profile.prompts).sort((a, b) => Number(a[0]) - Number(b[0]))) {
         const label = $('<label></label>')
             .text(modeLabels[name])
-            .attr('for', `comfyui_gen_prompt_${name}`)
+            .attr('for', `comfyui_gen_${prefix}prompt_${name}`)
             .attr('data-i18n', `sd_prompt_${name}`);
         const textarea = $('<textarea></textarea>')
             .addClass('textarea_compact text_pole')
-            .attr('id', `comfyui_gen_prompt_${name}`)
+            .attr('id', `comfyui_gen_${prefix}prompt_${name}`)
             .attr('rows', 3)
             .val(prompt).on('input', () => {
-                extension_settings.comfyui_gen.prompts[name] = textarea.val();
+                profile.prompts[name] = textarea.val();
                 saveSettingsDebounced();
             });
         const button = $('<button></button>')
@@ -815,8 +1049,9 @@ function addPromptTemplates() {
             .attr('title', 'Restore default')
             .attr('data-i18n', 'Restore default')
             .on('click', () => {
-                textarea.val(promptTemplates[name]);
-                extension_settings.comfyui_gen.prompts[name] = promptTemplates[name];
+                const defaultPrompt = defaultGenerationProfiles[mediaType].prompts[name];
+                textarea.val(defaultPrompt);
+                profile.prompts[name] = defaultPrompt;
                 if (String(name) === String(generationMode.TOOL)) {
                     registerFunctionTool();
                 }
@@ -826,8 +1061,8 @@ function addPromptTemplates() {
             .addClass('title_restorable')
             .append(label)
             .append(button);
-        $('#comfyui_gen_prompt_templates').append(container);
-        $('#comfyui_gen_prompt_templates').append(textarea);
+        $(containerId).append(container);
+        $(containerId).append(textarea);
     }
 }
 
@@ -837,23 +1072,24 @@ function onInteractiveModeInput() {
 }
 
 function onMultimodalCaptioningInput() {
-    extension_settings.comfyui_gen.multimodal_captioning = !!$(this).prop('checked');
+    getActiveGenerationProfile().multimodal_captioning = !!$(this).prop('checked');
     saveSettingsDebounced();
 }
 
 function onSnapInput() {
-    extension_settings.comfyui_gen.snap = !!$(this).prop('checked');
+    getActiveGenerationProfile().snap = !!$(this).prop('checked');
     saveSettingsDebounced();
 }
 
 function onMinimalPromptProcessing() {
-    extension_settings.comfyui_gen.minimal_prompt_processing = !!$(this).prop('checked');
+    getActiveGenerationProfile().minimal_prompt_processing = !!$(this).prop('checked');
     saveSettingsDebounced();
 }
 
 function onStyleSelect() {
+    const profile = getActiveGenerationProfile();
     const selectedStyle = String($('#comfyui_gen_style').find(':selected').val());
-    const styleObject = extension_settings.comfyui_gen.styles.find(x => x.name === selectedStyle);
+    const styleObject = profile.styles.find(x => x.name === selectedStyle);
 
     if (!styleObject) {
         console.warn(`Could not find style object for ${selectedStyle}`);
@@ -862,13 +1098,14 @@ function onStyleSelect() {
 
     $('#comfyui_gen_prompt_prefix').val(styleObject.prefix).trigger('input');
     $('#comfyui_gen_negative_prompt').val(styleObject.negative).trigger('input');
-    extension_settings.comfyui_gen.style = selectedStyle;
+    profile.style = selectedStyle;
     saveSettingsDebounced();
 }
 
 async function onDeleteStyleClick() {
+    const profile = getActiveGenerationProfile();
     const selectedStyle = String($('#comfyui_gen_style').find(':selected').val());
-    const styleObject = extension_settings.comfyui_gen.styles.find(x => x.name === selectedStyle);
+    const styleObject = profile.styles.find(x => x.name === selectedStyle);
 
     if (!styleObject) {
         return;
@@ -880,20 +1117,20 @@ async function onDeleteStyleClick() {
         return;
     }
 
-    const index = extension_settings.comfyui_gen.styles.indexOf(styleObject);
+    const index = profile.styles.indexOf(styleObject);
 
     if (index === -1) {
         return;
     }
 
-    extension_settings.comfyui_gen.styles.splice(index, 1);
+    profile.styles.splice(index, 1);
     $('#comfyui_gen_style').find(`option[value="${selectedStyle}"]`).remove();
 
-    if (extension_settings.comfyui_gen.styles.length > 0) {
-        extension_settings.comfyui_gen.style = extension_settings.comfyui_gen.styles[0].name;
-        $('#comfyui_gen_style').val(extension_settings.comfyui_gen.style).trigger('change');
+    if (profile.styles.length > 0) {
+        profile.style = profile.styles[0].name;
+        $('#comfyui_gen_style').val(profile.style).trigger('change');
     } else {
-        extension_settings.comfyui_gen.style = '';
+        profile.style = '';
         $('#comfyui_gen_prompt_prefix').val('').trigger('input');
         $('#comfyui_gen_negative_prompt').val('').trigger('input');
         $('#comfyui_gen_style').val('');
@@ -903,7 +1140,8 @@ async function onDeleteStyleClick() {
 }
 
 async function onSaveStyleClick() {
-    const selectedStyle = extension_settings.comfyui_gen.style || '';
+    const profile = getActiveGenerationProfile();
+    const selectedStyle = profile.style || '';
     const userInput = await callGenericPopup(t`Enter style name:`, POPUP_TYPE.INPUT, selectedStyle);
 
     if (!userInput) {
@@ -914,7 +1152,7 @@ async function onSaveStyleClick() {
     const prefix = String($('#comfyui_gen_prompt_prefix').val());
     const negative = String($('#comfyui_gen_negative_prompt').val());
 
-    const existingStyle = extension_settings.comfyui_gen.styles.find(x => x.name === name);
+    const existingStyle = profile.styles.find(x => x.name === name);
 
     if (existingStyle) {
         existingStyle.prefix = prefix;
@@ -930,7 +1168,7 @@ async function onSaveStyleClick() {
         negative: negative,
     };
 
-    extension_settings.comfyui_gen.styles.push(styleObject);
+    profile.styles.push(styleObject);
     const option = document.createElement('option');
     option.value = styleObject.name;
     option.text = styleObject.name;
@@ -941,8 +1179,9 @@ async function onSaveStyleClick() {
 }
 
 async function onRenameStyleClick() {
-    const selectedStyle = extension_settings.comfyui_gen.style;
-    const styleObject = extension_settings.comfyui_gen.styles.find(x => x.name === selectedStyle);
+    const profile = getActiveGenerationProfile();
+    const selectedStyle = profile.style;
+    const styleObject = profile.styles.find(x => x.name === selectedStyle);
 
     if (!styleObject) {
         return;
@@ -960,7 +1199,7 @@ async function onRenameStyleClick() {
         return;
     }
 
-    const existingStyle = extension_settings.comfyui_gen.styles.find(x => x.name === name);
+    const existingStyle = profile.styles.find(x => x.name === name);
 
     if (existingStyle) {
         toastr.error(t`A style with that name already exists`);
@@ -968,14 +1207,14 @@ async function onRenameStyleClick() {
     }
 
     styleObject.name = name;
-    extension_settings.comfyui_gen.style = name;
+    profile.style = name;
 
     $('#comfyui_gen_style').empty();
-    for (const style of extension_settings.comfyui_gen.styles) {
+    for (const style of profile.styles) {
         const option = document.createElement('option');
         option.value = style.name;
         option.text = style.name;
-        option.selected = style.name === extension_settings.comfyui_gen.style;
+        option.selected = style.name === profile.style;
         $('#comfyui_gen_style').append(option);
     }
 
@@ -990,8 +1229,8 @@ async function onRenameStyleClick() {
  * @param {string} [args.resolution] Saved resolution to offer as a checkbox option
  * @returns {Promise<string>} Refined prompt
  */
-async function refinePrompt(prompt, args = null) {
-    if (extension_settings.comfyui_gen.refine_mode) {
+async function refinePrompt(prompt, args = null, profile = getActiveGenerationProfile(), mediaType = 'image') {
+    if (profile.refine_mode) {
         /** @type {import('../../../popup.js').CustomPopupInput[]} */
         const customInputs = [];
 
@@ -1014,9 +1253,13 @@ async function refinePrompt(prompt, args = null) {
             });
         }
 
+        const title = mediaType === 'video' ? t`Review and edit the video prompt:` : t`Review and edit the prompt:`;
+        const message = mediaType === 'video'
+            ? t`Press "Cancel" to abort the video generation.`
+            : t`Press "Cancel" to abort the image generation.`;
         const refinedPrompt = await Popup.show.input(
-            t`Review and edit the prompt:`,
-            t`Press "Cancel" to abort the image generation.`,
+            title,
+            message,
             prompt.trim(),
             {
                 rows: 8,
@@ -1162,12 +1405,12 @@ function combinePrefixes(str1, str2, macro = '') {
 }
 
 function onRefineModeInput() {
-    extension_settings.comfyui_gen.refine_mode = !!$('#comfyui_gen_refine_mode').prop('checked');
+    getActiveGenerationProfile().refine_mode = !!$('#comfyui_gen_refine_mode').prop('checked');
     saveSettingsDebounced();
 }
 
 function onFreeExtendInput() {
-    extension_settings.comfyui_gen.free_extend = !!$('#comfyui_gen_free_extend').prop('checked');
+    getActiveGenerationProfile().free_extend = !!$('#comfyui_gen_free_extend').prop('checked');
     saveSettingsDebounced();
 }
 
@@ -1199,50 +1442,57 @@ function onQuickGenerationButtonVisibilityInput() {
 }
 
 function onClipSkipInput() {
-    extension_settings.comfyui_gen.clip_skip = Number($('#comfyui_gen_clip_skip').val());
-    $('#comfyui_gen_clip_skip_value').val(extension_settings.comfyui_gen.clip_skip);
+    const profile = getActiveGenerationProfile();
+    profile.clip_skip = Number($('#comfyui_gen_clip_skip').val());
+    $('#comfyui_gen_clip_skip_value').val(profile.clip_skip);
     saveSettingsDebounced();
 }
 
 function onSeedInput() {
-    extension_settings.comfyui_gen.seed = Number($('#comfyui_gen_seed').val());
+    getActiveGenerationProfile().seed = Number($('#comfyui_gen_seed').val());
     saveSettingsDebounced();
 }
 
 function onScaleInput() {
-    extension_settings.comfyui_gen.scale = Number($('#comfyui_gen_scale').val());
-    $('#comfyui_gen_scale_value').val(extension_settings.comfyui_gen.scale.toFixed(1));
+    const profile = getActiveGenerationProfile();
+    profile.scale = Number($('#comfyui_gen_scale').val());
+    $('#comfyui_gen_scale_value').val(profile.scale.toFixed(1));
     saveSettingsUnlessLoading();
 }
 
 function onStepsInput() {
-    extension_settings.comfyui_gen.steps = Number($('#comfyui_gen_steps').val());
-    $('#comfyui_gen_steps_value').val(extension_settings.comfyui_gen.steps);
+    const profile = getActiveGenerationProfile();
+    profile.steps = Number($('#comfyui_gen_steps').val());
+    $('#comfyui_gen_steps_value').val(profile.steps);
     saveSettingsUnlessLoading();
 }
 
 function onDurationInput() {
-    extension_settings.comfyui_gen.duration = Number($('#comfyui_gen_duration').val());
-    $('#comfyui_gen_duration_value').val(extension_settings.comfyui_gen.duration);
+    if (extension_settings.comfyui_gen.active_profile !== 'video') {
+        return;
+    }
+    const profile = getActiveGenerationProfile();
+    profile.duration = Number($('#comfyui_gen_duration').val());
+    $('#comfyui_gen_duration_value').val(profile.duration);
     saveSettingsUnlessLoading();
 }
 
 async function onPromptPrefixInput() {
-    extension_settings.comfyui_gen.prompt_prefix = $('#comfyui_gen_prompt_prefix').val();
+    getActiveGenerationProfile().prompt_prefix = $('#comfyui_gen_prompt_prefix').val();
     saveSettingsUnlessLoading();
     if (CSS.supports('field-sizing', 'content')) return;
     await resetScrollHeight($(this));
 }
 
 async function onNegativePromptInput() {
-    extension_settings.comfyui_gen.negative_prompt = $('#comfyui_gen_negative_prompt').val();
+    getActiveGenerationProfile().negative_prompt = $('#comfyui_gen_negative_prompt').val();
     saveSettingsUnlessLoading();
     if (CSS.supports('field-sizing', 'content')) return;
     await resetScrollHeight($(this));
 }
 
 function onSamplerChange() {
-    extension_settings.comfyui_gen.sampler = $('#comfyui_gen_sampler').find(':selected').val();
+    getActiveGenerationProfile().sampler = $('#comfyui_gen_sampler').find(':selected').val();
     saveSettingsDebounced();
 }
 
@@ -1308,27 +1558,28 @@ function onResolutionChange() {
 }
 
 function onSchedulerChange() {
-    extension_settings.comfyui_gen.scheduler = $('#comfyui_gen_scheduler').find(':selected').val();
+    getActiveGenerationProfile().scheduler = $('#comfyui_gen_scheduler').find(':selected').val();
     saveSettingsDebounced();
 }
 
 function onWidthInput() {
-    extension_settings.comfyui_gen.width = Number($('#comfyui_gen_width').val());
-    $('#comfyui_gen_width_value').val(extension_settings.comfyui_gen.width);
+    const profile = getActiveGenerationProfile();
+    profile.width = Number($('#comfyui_gen_width').val());
+    $('#comfyui_gen_width_value').val(profile.width);
     saveSettingsUnlessLoading();
 }
 
 function onHeightInput() {
-    extension_settings.comfyui_gen.height = Number($('#comfyui_gen_height').val());
-    $('#comfyui_gen_height_value').val(extension_settings.comfyui_gen.height);
+    const profile = getActiveGenerationProfile();
+    profile.height = Number($('#comfyui_gen_height').val());
+    $('#comfyui_gen_height_value').val(profile.height);
     saveSettingsUnlessLoading();
 }
 
 function onSwapDimensionsClick() {
-    const w = extension_settings.comfyui_gen.height;
-    const h = extension_settings.comfyui_gen.width;
-    extension_settings.comfyui_gen.width = w;
-    extension_settings.comfyui_gen.height = h;
+    const profile = getActiveGenerationProfile();
+    const w = profile.height;
+    const h = profile.width;
     $('#comfyui_gen_width').val(w).trigger('input');
     $('#comfyui_gen_height').val(h).trigger('input');
     saveSettingsDebounced();
@@ -1336,10 +1587,11 @@ function onSwapDimensionsClick() {
 
 async function onSourceChange() {
     extension_settings.comfyui_gen.source = $('#comfyui_gen_source').find(':selected').val();
-    extension_settings.comfyui_gen.model = null;
-    extension_settings.comfyui_gen.sampler = null;
-    extension_settings.comfyui_gen.scheduler = null;
-    extension_settings.comfyui_gen.vae = null;
+    const profile = getActiveGenerationProfile();
+    profile.model = null;
+    profile.sampler = null;
+    profile.scheduler = null;
+    profile.vae = null;
     toggleSourceControls();
     saveSettingsDebounced();
     await loadSettingOptions();
@@ -1493,8 +1745,9 @@ function onHrScaleInput() {
 }
 
 function onDenoisingStrengthInput() {
-    extension_settings.comfyui_gen.denoising_strength = Number($('#comfyui_gen_denoising_strength').val());
-    $('#comfyui_gen_denoising_strength_value').val(extension_settings.comfyui_gen.denoising_strength.toFixed(2));
+    const profile = getActiveGenerationProfile();
+    profile.denoising_strength = Number($('#comfyui_gen_denoising_strength').val());
+    $('#comfyui_gen_denoising_strength_value').val(profile.denoising_strength.toFixed(2));
     saveSettingsUnlessLoading();
 }
 
@@ -1520,7 +1773,7 @@ function onHFModelInput() {
 }
 
 function onComfyWorkflowChange() {
-    extension_settings.comfyui_gen.comfy_workflow = $('#comfyui_gen_comfy_workflow').find(':selected').val();
+    getActiveGenerationProfile().comfy_workflow = $('#comfyui_gen_comfy_workflow').find(':selected').val();
     saveSettingsDebounced();
 }
 
@@ -1537,8 +1790,8 @@ function onStabilityStylePresetChange() {
 async function changeComfyWorkflow(_, name) {
     name = name.replace(/(\.json)?$/i, '.json');
     if ($(`#comfyui_gen_comfy_workflow > [value="${name}"]`).length > 0) {
-        extension_settings.comfyui_gen.comfy_workflow = name;
-        $('#comfyui_gen_comfy_workflow').val(extension_settings.comfyui_gen.comfy_workflow);
+        getActiveGenerationProfile().comfy_workflow = name;
+        $('#comfyui_gen_comfy_workflow').val(name);
         saveSettingsDebounced();
     } else {
         toastr.error(`ComfyUI Workflow "${name}" does not exist.`);
@@ -1687,17 +1940,18 @@ async function validateComfyRunPodUrl() {
 }
 
 async function onModelChange() {
+    const profile = getActiveGenerationProfile();
     const selectedModel = $('#comfyui_gen_model').find(':selected');
-    extension_settings.comfyui_gen.model = selectedModel.val();
+    profile.model = selectedModel.val();
     saveSettingsDebounced();
 
-    if (extension_settings.comfyui_gen.model && extension_settings.comfyui_gen.source === sources.electronhub) {
+    if (profile.model && extension_settings.comfyui_gen.source === sources.electronhub) {
         const cachedModel = selectedModel.data('model');
         const models = cachedModel ? [cachedModel] : await loadElectronHubModels();
         ensureElectronHubQualitySelect(models);
     }
 
-    switchModelSpecificControls(extension_settings.comfyui_gen.model);
+    switchModelSpecificControls(profile.model);
 
     const updateRemoteModelSources = [
         sources.auto,
@@ -1758,7 +2012,7 @@ async function getDrawthingsRemoteModel() {
 }
 
 async function onVaeChange() {
-    extension_settings.comfyui_gen.vae = $('#comfyui_gen_vae').find(':selected').val();
+    getActiveGenerationProfile().vae = $('#comfyui_gen_vae').find(':selected').val();
 }
 
 async function getAutoRemoteUpscalers() {
@@ -1872,6 +2126,7 @@ async function updateExtrasRemoteModel() {
 }
 
 async function loadSamplers() {
+    const profile = getActiveGenerationProfile();
     $('#comfyui_gen_sampler').empty();
     let samplers = [];
 
@@ -1954,13 +2209,13 @@ async function loadSamplers() {
         const option = document.createElement('option');
         option.innerText = sampler;
         option.value = sampler;
-        option.selected = sampler === extension_settings.comfyui_gen.sampler;
+        option.selected = sampler === profile.sampler;
         $('#comfyui_gen_sampler').append(option);
     }
 
-    if (!extension_settings.comfyui_gen.sampler && samplers.length > 0) {
-        extension_settings.comfyui_gen.sampler = samplers[0];
-        $('#comfyui_gen_sampler').val(extension_settings.comfyui_gen.sampler).trigger('change');
+    if (!profile.sampler && samplers.length > 0) {
+        profile.sampler = samplers[0];
+        $('#comfyui_gen_sampler').val(profile.sampler).trigger('change');
     }
 }
 
@@ -2125,6 +2380,7 @@ async function loadComfySamplers() {
 }
 
 async function loadModels() {
+    const profile = getActiveGenerationProfile();
     $('#comfyui_gen_model').empty();
     let models = [];
 
@@ -2207,20 +2463,20 @@ async function loadModels() {
         ensureElectronHubQualitySelect(models);
     }
 
-    switchModelSpecificControls(extension_settings.comfyui_gen.model);
+    switchModelSpecificControls(profile.model);
 
     for (const model of models) {
         const option = document.createElement('option');
         option.innerText = model.text;
         option.value = model.value;
-        option.selected = model.value === extension_settings.comfyui_gen.model;
+        option.selected = model.value === profile.model;
         $(option).data('model', model);
         $('#comfyui_gen_model').append(option);
     }
 
-    if (!extension_settings.comfyui_gen.model && models.length > 0) {
-        extension_settings.comfyui_gen.model = models[0].value;
-        $('#comfyui_gen_model').val(extension_settings.comfyui_gen.model).trigger('change');
+    if (!profile.model && models.length > 0) {
+        profile.model = models[0].value;
+        $('#comfyui_gen_model').val(profile.model).trigger('change');
     }
 }
 
@@ -2769,6 +3025,7 @@ async function loadComfyModels() {
 }
 
 async function loadSchedulers() {
+    const profile = getActiveGenerationProfile();
     $('#comfyui_gen_scheduler').empty();
     let schedulers = [];
 
@@ -2851,13 +3108,13 @@ async function loadSchedulers() {
         const option = document.createElement('option');
         option.innerText = scheduler;
         option.value = scheduler;
-        option.selected = scheduler === extension_settings.comfyui_gen.scheduler;
+        option.selected = scheduler === profile.scheduler;
         $('#comfyui_gen_scheduler').append(option);
     }
 
-    if (!extension_settings.comfyui_gen.scheduler && schedulers.length > 0 && schedulers[0] !== 'N/A') {
-        extension_settings.comfyui_gen.scheduler = schedulers[0];
-        $('#comfyui_gen_scheduler').val(extension_settings.comfyui_gen.scheduler).trigger('change');
+    if (!profile.scheduler && schedulers.length > 0 && schedulers[0] !== 'N/A') {
+        profile.scheduler = schedulers[0];
+        $('#comfyui_gen_scheduler').val(profile.scheduler).trigger('change');
     }
 }
 
@@ -2892,6 +3149,7 @@ async function loadSdcppSchedulers() {
 }
 
 async function loadVaes() {
+    const profile = getActiveGenerationProfile();
     $('#comfyui_gen_vae').empty();
     let vaes = [];
 
@@ -2974,13 +3232,13 @@ async function loadVaes() {
         const option = document.createElement('option');
         option.innerText = vae;
         option.value = vae;
-        option.selected = vae === extension_settings.comfyui_gen.vae;
+        option.selected = vae === profile.vae;
         $('#comfyui_gen_vae').append(option);
     }
 
-    if (!extension_settings.comfyui_gen.vae && vaes.length > 0 && vaes[0] !== 'N/A') {
-        extension_settings.comfyui_gen.vae = vaes[0];
-        $('#comfyui_gen_vae').val(extension_settings.comfyui_gen.vae).trigger('change');
+    if (!profile.vae && vaes.length > 0 && vaes[0] !== 'N/A') {
+        profile.vae = vaes[0];
+        $('#comfyui_gen_vae').val(profile.vae).trigger('change');
     }
 }
 
@@ -3034,6 +3292,7 @@ async function loadComfyVaes() {
 }
 
 async function loadComfyWorkflows() {
+    const profile = getActiveGenerationProfile();
     try {
         $('#comfyui_gen_comfy_workflow').empty();
         const result = await fetch('/api/sd/comfy/workflows', {
@@ -3051,7 +3310,7 @@ async function loadComfyWorkflows() {
             const option = document.createElement('option');
             option.innerText = workflow;
             option.value = workflow;
-            option.selected = workflow === extension_settings.comfyui_gen.comfy_workflow;
+            option.selected = workflow === profile.comfy_workflow;
             $('#comfyui_gen_comfy_workflow').append(option);
         }
     } catch (error) {
@@ -3059,7 +3318,7 @@ async function loadComfyWorkflows() {
     }
 }
 
-function getGenerationType(prompt) {
+function getGenerationType(prompt, profile) {
     let mode = generationMode.FREE;
 
     for (const [key, values] of Object.entries(triggerWords)) {
@@ -3071,23 +3330,23 @@ function getGenerationType(prompt) {
         }
     }
 
-    if (extension_settings.comfyui_gen.multimodal_captioning && multimodalMap[mode] !== undefined) {
+    if (profile.multimodal_captioning && multimodalMap[mode] !== undefined) {
         mode = multimodalMap[mode];
     }
 
-    if (mode === generationMode.FREE && extension_settings.comfyui_gen.free_extend) {
+    if (mode === generationMode.FREE && profile.free_extend) {
         mode = generationMode.FREE_EXTENDED;
     }
 
     return mode;
 }
 
-function getQuietPrompt(mode, trigger) {
+function getQuietPrompt(mode, trigger, profile) {
     if (mode === generationMode.FREE) {
         return trigger;
     }
 
-    return stringFormat(extension_settings.comfyui_gen.prompts[mode], trigger);
+    return stringFormat(profile.prompts[mode], trigger);
 }
 
 /**
@@ -3102,7 +3361,7 @@ function processReply(str) {
     return String(str);
 }
 
-function getRawLastMessage() {
+function getRawLastMessage(mediaType = 'image') {
     const getLastUsableMessage = () => {
         for (const message of context.chat.slice().reverse()) {
             if (message.is_system) {
@@ -3115,7 +3374,8 @@ function getRawLastMessage() {
             };
         }
 
-        toastr.warning('No usable messages found.', 'Image Generation');
+        const ui = getGenerationUiLabels(mediaType);
+        toastr.warning('No usable messages found.', ui.title);
         throw new Error('No usable messages found.');
     };
 
@@ -3192,14 +3452,22 @@ async function unloadComfyModelsOnCancel() {
  * @returns {Promise<string|undefined>} Image path
  * @throws {Error} If the prompt or image generation fails
  */
-async function generatePicture(initiator, args, trigger, message, callback) {
+async function generatePicture(initiator, args, trigger, message, callback, mediaType = 'image') {
+    mediaType = mediaType === 'video' ? 'video' : 'image';
+    const profile = structuredClone(getGenerationProfile(mediaType));
+    const ui = getGenerationUiLabels(mediaType);
     if (!trigger || trigger.trim().length === 0) {
         console.log('Trigger word empty, aborting');
         return;
     }
 
+    if (mediaType === 'video' && extension_settings.comfyui_gen.source !== sources.comfy) {
+        toastr.error('Video generation requires the ComfyUI source.', 'Video Generation');
+        return;
+    }
+
     if (!isValidState()) {
-        toastr.warning('Image generation is not available. Check your settings and try again.');
+        toastr.warning(ui.unavailable, ui.title);
         return;
     }
 
@@ -3207,11 +3475,11 @@ async function generatePicture(initiator, args, trigger, message, callback) {
     ensureSelectionExists('model', '#comfyui_gen_model');
 
     trigger = trigger.trim();
-    const generationType = getGenerationType(trigger);
+    const generationType = getGenerationType(trigger, profile);
     const generationTypeKey = Object.keys(generationMode).find(key => generationMode[key] === generationType);
-    console.log(`Image generation mode ${generationTypeKey} triggered with "${trigger}"`);
+    console.log(`${ui.title} mode ${generationTypeKey} triggered with "${trigger}"`);
 
-    const quietPrompt = getQuietPrompt(generationType, trigger);
+    const quietPrompt = getQuietPrompt(generationType, trigger, profile);
     const context = getContext();
 
     let characterName = context.groupId
@@ -3240,7 +3508,7 @@ async function generatePicture(initiator, args, trigger, message, callback) {
         characterName = '';
     }
 
-    const dimensions = setTypeSpecificDimensions(generationType);
+    const dimensions = setTypeSpecificDimensions(generationType, null, profile);
     const abortController = new AbortController();
     let negativePromptPrefix = args?.negative || '';
     let imagePath = '';
@@ -3256,7 +3524,7 @@ async function generatePicture(initiator, args, trigger, message, callback) {
         const combineNegatives = (prefix) => { negativePromptPrefix = combinePrefixes(negativePromptPrefix, prefix); };
 
         // generate the text prompt for the image
-        let prompt = await getPrompt(generationType, message, trigger, quietPrompt, combineNegatives);
+        let prompt = await getPrompt(generationType, message, trigger, quietPrompt, combineNegatives, profile, mediaType);
         console.log('Processed image prompt:', prompt);
 
         // Extension hook for prompt processing
@@ -3271,19 +3539,19 @@ async function generatePicture(initiator, args, trigger, message, callback) {
         // Show non-blocking stoppable toast for this generation
         loaderHandle = loader.show({
             blocking: false,
-            slug: `${MODULE_NAME}-image-generation`,
-            title: t`Image Generation`,
-            message: t`Generating an image...`,
+            slug: `${MODULE_NAME}-${mediaType}-generation`,
+            title: ui.title,
+            message: ui.generating,
             onStop: stopListener,
         });
 
         // generate the image
-        imagePath = await sendGenerationRequest(generationType, prompt, negativePromptPrefix, characterName, callback, initiator, abortController.signal);
+        imagePath = await sendGenerationRequest(generationType, prompt, negativePromptPrefix, characterName, callback, initiator, abortController.signal, mediaType, profile);
     } catch (err) {
         // Check if this was an intentional abort by user
         if (abortController.signal.aborted) {
             console.log('SD: Image generation aborted by user');
-            toastr.info('Image generation stopped.', 'Image Generation');
+            toastr.info(ui.stopped, ui.title);
             return;
         }
 
@@ -3291,11 +3559,11 @@ async function generatePicture(initiator, args, trigger, message, callback) {
         // errors here are most likely due to text generation failure
         // sendGenerationRequest mostly deals with its own errors
         const reason = err.error?.message || err.message || 'Unknown error';
-        const errorText = 'SD prompt text generation failed. ' + reason;
-        toastr.error(errorText, 'Image Generation');
+        const errorText = `${ui.promptFailed} ${reason}`;
+        toastr.error(errorText, ui.title);
         throw new Error(errorText);
     } finally {
-        restoreOriginalDimensions(dimensions);
+        restoreOriginalDimensions(dimensions, profile);
         await loaderHandle.hide();
     }
 
@@ -3308,40 +3576,40 @@ async function generatePicture(initiator, args, trigger, message, callback) {
  * @param {MediaAttachment} [mediaAttachment] Media attachment to base dimension adjustments on
  * @returns {{height: number, width: number}} Previous dimensions before modification
  */
-function setTypeSpecificDimensions(generationType, mediaAttachment = null) {
-    const prevSDHeight = extension_settings.comfyui_gen.height;
-    const prevSDWidth = extension_settings.comfyui_gen.width;
-    const aspectRatio = extension_settings.comfyui_gen.width / extension_settings.comfyui_gen.height;
+function setTypeSpecificDimensions(generationType, mediaAttachment = null, profile = getActiveGenerationProfile()) {
+    const prevSDHeight = profile.height;
+    const prevSDWidth = profile.width;
+    const aspectRatio = profile.width / profile.height;
 
     // 1. If there's a media attachment, match its previous dimensions
     // 2. Face images are always portrait (pun intended) - increase height if needed
     // 3. Background images are always landscape - increase width if needed
     if (Number.isInteger(mediaAttachment?.width) && Number.isInteger(mediaAttachment?.height)) {
-        extension_settings.comfyui_gen.width = mediaAttachment.width;
-        extension_settings.comfyui_gen.height = mediaAttachment.height;
+        profile.width = mediaAttachment.width;
+        profile.height = mediaAttachment.height;
     } else if ((generationType === generationMode.FACE || generationType === generationMode.FACE_MULTIMODAL) && aspectRatio >= 1) {
         // Round to nearest multiple of 64
-        extension_settings.comfyui_gen.height = Math.round(extension_settings.comfyui_gen.width * 1.5 / 64) * 64;
+        profile.height = Math.round(profile.width * 1.5 / 64) * 64;
     } else if (generationType === generationMode.BACKGROUND && aspectRatio <= 1) {
         // Round to nearest multiple of 64
-        extension_settings.comfyui_gen.width = Math.round(extension_settings.comfyui_gen.height * 1.8 / 64) * 64;
+        profile.width = Math.round(profile.height * 1.8 / 64) * 64;
     }
 
-    if (extension_settings.comfyui_gen.snap) {
+    if (profile.snap) {
         // Force to use roughly the same pixel count as before rescaling
         const prevPixelCount = prevSDHeight * prevSDWidth;
-        const newPixelCount = extension_settings.comfyui_gen.height * extension_settings.comfyui_gen.width;
+        const newPixelCount = profile.height * profile.width;
 
         if (prevPixelCount !== newPixelCount) {
             const ratio = Math.sqrt(prevPixelCount / newPixelCount);
-            extension_settings.comfyui_gen.height = Math.round(extension_settings.comfyui_gen.height * ratio / 64) * 64;
-            extension_settings.comfyui_gen.width = Math.round(extension_settings.comfyui_gen.width * ratio / 64) * 64;
+            profile.height = Math.round(profile.height * ratio / 64) * 64;
+            profile.width = Math.round(profile.width * ratio / 64) * 64;
             console.log(`Pixel counts after rescaling: ${prevPixelCount} -> ${newPixelCount} (ratio: ${ratio})`);
 
-            const resolution = resolutionOptions[getClosestKnownResolution()];
+            const resolution = resolutionOptions[getClosestKnownResolution(profile)];
             if (resolution) {
-                extension_settings.comfyui_gen.height = resolution.height;
-                extension_settings.comfyui_gen.width = resolution.width;
+                profile.height = resolution.height;
+                profile.width = resolution.width;
                 console.log('Snap to resolution', JSON.stringify(resolution));
             } else {
                 console.warn('Snap to resolution failed, using custom dimensions');
@@ -3356,9 +3624,9 @@ function setTypeSpecificDimensions(generationType, mediaAttachment = null) {
  * Restores the original image generation dimensions after generation is complete.
  * @param {{height: number, width: number}} savedParams The original dimensions to restore
  */
-function restoreOriginalDimensions(savedParams) {
-    extension_settings.comfyui_gen.height = savedParams.height;
-    extension_settings.comfyui_gen.width = savedParams.width;
+function restoreOriginalDimensions(savedParams, profile = getActiveGenerationProfile()) {
+    profile.height = savedParams.height;
+    profile.width = savedParams.width;
 }
 
 /**
@@ -3370,12 +3638,12 @@ function restoreOriginalDimensions(savedParams) {
  * @param {function} combineNegatives A function that combines the negative prompt with other prompts.
  * @returns {Promise<string>} - A promise that resolves when the prompt generation completes.
  */
-async function getPrompt(generationType, message, trigger, quietPrompt, combineNegatives) {
+async function getPrompt(generationType, message, trigger, quietPrompt, combineNegatives, profile, mediaType = 'image') {
     let prompt;
     console.log('getPrompt: Generation mode', generationType, 'triggered with', trigger);
     switch (generationType) {
         case generationMode.RAW_LAST:
-            prompt = message || getRawLastMessage();
+            prompt = message || getRawLastMessage(mediaType);
             break;
         case generationMode.FREE:
             prompt = generateFreeModePrompt(trigger.trim(), combineNegatives);
@@ -3383,10 +3651,10 @@ async function getPrompt(generationType, message, trigger, quietPrompt, combineN
         case generationMode.FACE_MULTIMODAL:
         case generationMode.CHARACTER_MULTIMODAL:
         case generationMode.USER_MULTIMODAL:
-            prompt = await generateMultimodalPrompt(generationType, quietPrompt);
+            prompt = await generateMultimodalPrompt(generationType, quietPrompt, mediaType);
             break;
         default:
-            prompt = await generatePrompt(quietPrompt);
+            prompt = await generatePrompt(quietPrompt, mediaType);
             break;
     }
 
@@ -3395,7 +3663,7 @@ async function getPrompt(generationType, message, trigger, quietPrompt, combineN
     }
 
     if (generationType !== generationMode.FREE) {
-        prompt = await refinePrompt(prompt);
+        prompt = await refinePrompt(prompt, null, profile, mediaType);
     }
 
     return prompt;
@@ -3437,7 +3705,8 @@ function generateFreeModePrompt(trigger, combineNegatives) {
  * @param {number} generationType - The type of image generation to perform.
  * @param {string} quietPrompt - The prompt to use for the image generation.
  */
-async function generateMultimodalPrompt(generationType, quietPrompt) {
+async function generateMultimodalPrompt(generationType, quietPrompt, mediaType = 'image') {
+    const ui = getGenerationUiLabels(mediaType);
     let avatarUrl;
 
     if (generationType === generationMode.USER_MULTIMODAL) {
@@ -3449,7 +3718,7 @@ async function generateMultimodalPrompt(generationType, quietPrompt) {
     }
 
     try {
-        const toast = toastr.info('Generating multimodal caption...', 'Image Generation');
+        const toast = toastr.info('Generating multimodal caption...', ui.title);
         const response = await fetch(avatarUrl);
 
         if (!response.ok) {
@@ -3469,7 +3738,7 @@ async function generateMultimodalPrompt(generationType, quietPrompt) {
         return caption;
     } catch (error) {
         console.error(error);
-        toastr.error('Multimodal captioning failed. Please try again.', 'Image Generation');
+        toastr.error(ui.captionFailed, ui.title);
         throw new Error('Multimodal captioning failed.');
     }
 }
@@ -3525,8 +3794,9 @@ function getUserAvatarUrl() {
  * @param {string} quietPrompt - The prompt to use for the image generation.
  * @returns {Promise<string>} - A promise that resolves when the prompt generation completes.
  */
-async function generatePrompt(quietPrompt) {
-    const toast = toastr.info('Generating image prompt with an LLM...', 'Image Generation');
+async function generatePrompt(quietPrompt, mediaType = 'image') {
+    const ui = getGenerationUiLabels(mediaType);
+    const toast = toastr.info(ui.promptGenerating, ui.title);
     const marker = `__COMFYUI_GEN_PROMPT_${Date.now()}_${Math.random().toString(36).slice(2)}__`;
     const useInstructFormatting = power_user.instruct.enabled && main_api !== 'openai' && main_api !== 'novel';
     const promptBias = useInstructFormatting ? getBiasStrings('', 'quiet').promptBias : '';
@@ -3578,8 +3848,8 @@ async function generatePrompt(quietPrompt) {
     toastr.clear(toast);
 
     if (!processedReply) {
-        toastr.error('Prompt generation produced no text. Make sure you\'re using a valid instruct template and try again', 'Image Generation');
-        throw new Error('Prompt generation failed.');
+        toastr.error(ui.promptEmpty, ui.title);
+        throw new Error(ui.promptFailed);
     }
 
     return processedReply;
@@ -3596,7 +3866,9 @@ async function generatePrompt(quietPrompt) {
  * @param {AbortSignal} signal Abort signal to cancel the request
  * @returns
  */
-async function sendGenerationRequest(generationType, prompt, additionalNegativePrefix, characterName, callback, initiator, signal) {
+async function sendGenerationRequest(generationType, prompt, additionalNegativePrefix, characterName, callback, initiator, signal, mediaType = 'image', profileOverride) {
+    const profile = profileOverride ?? getGenerationProfile(mediaType);
+    const ui = getGenerationUiLabels(mediaType);
     const noCharPrefix = [generationMode.FREE, generationMode.BACKGROUND, generationMode.USER, generationMode.USER_MULTIMODAL, generationMode.FREE_EXTENDED];
     const isCharChat = this_chid !== undefined && !selected_group;
     const ignoreNoCharForSwipe = initiator === initiators.swipe && isCharChat;
@@ -3604,12 +3876,12 @@ async function sendGenerationRequest(generationType, prompt, additionalNegativeP
     const skipCharPrefix = !ignoreNoCharForSwipe && noCharPrefix.includes(generationType);
 
     const prefix = skipCharPrefix
-        ? extension_settings.comfyui_gen.prompt_prefix
-        : combinePrefixes(extension_settings.comfyui_gen.prompt_prefix, getCharacterPrefix());
+        ? profile.prompt_prefix
+        : combinePrefixes(profile.prompt_prefix, getCharacterPrefix());
 
     const negativePrefix = skipCharPrefix
-        ? extension_settings.comfyui_gen.negative_prompt
-        : combinePrefixes(extension_settings.comfyui_gen.negative_prompt, getCharacterNegativePrefix());
+        ? profile.negative_prompt
+        : combinePrefixes(profile.negative_prompt, getCharacterNegativePrefix());
 
     const prefixedPrompt = substituteParams(combinePrefixes(prefix, prompt, '{prompt}'));
     const negativePrompt = substituteParams(combinePrefixes(additionalNegativePrefix, negativePrefix));
@@ -3649,10 +3921,10 @@ async function sendGenerationRequest(generationType, prompt, additionalNegativeP
             case sources.comfy:
                 switch (extension_settings.comfyui_gen.comfy_type) {
                     case comfyTypes.runpod_serverless:
-                        result = await generateComfyRunPodImage(prefixedPrompt, negativePrompt, signal);
+                        result = await generateComfyRunPodImage(prefixedPrompt, negativePrompt, signal, profile);
                         break;
                     case comfyTypes.standard:
-                        result = await generateComfyImage(prefixedPrompt, negativePrompt, signal);
+                        result = await generateComfyImage(prefixedPrompt, negativePrompt, signal, profile);
                         break;
                     default:
                         throw new Error('Unknown comfyUI server type.');
@@ -3709,18 +3981,18 @@ async function sendGenerationRequest(generationType, prompt, additionalNegativeP
         // Check if this was an intentional abort by user
         if (signal?.aborted) {
             console.log('SD: Image generation aborted by user');
-            toastr.info('Image generation stopped.', 'Image Generation');
+            toastr.info(ui.stopped, ui.title);
             return;
         }
 
         console.error('Image generation request error: ', err);
-        toastr.error('Image generation failed. Please try again.' + '\n\n' + String(err), 'Image Generation');
+        toastr.error(`${ui.failed}\n\n${String(err)}`, ui.title);
         return;
     }
 
     if (currentChatId !== getCurrentChatId()) {
         console.warn('Chat changed, aborting SD result saving');
-        toastr.warning('Chat changed, generated image discarded.', 'Image Generation');
+        toastr.warning(ui.discarded, ui.title);
         return;
     }
 
@@ -4500,12 +4772,12 @@ async function generateAimlapiImage(prompt, signal) {
  * @param {string} url - The url of the service to call. Passed to ST server.
  * @returns {Promise<{format: string, data: string}>} - A promise that resolves when the image generation and processing are complete.
  */
-async function generateComfyImageCommon(prompt, negativePrompt, signal, basePath, placeholders, url) {
+async function generateComfyImageCommon(prompt, negativePrompt, signal, basePath, placeholders, url, profile) {
     const workflowResponse = await fetch('/api/sd/comfy/workflow', {
         method: 'POST',
         headers: getRequestHeaders(),
         body: JSON.stringify({
-            file_name: extension_settings.comfyui_gen.comfy_workflow,
+            file_name: profile.comfy_workflow,
         }),
     });
     if (!workflowResponse.ok) {
@@ -4515,19 +4787,21 @@ async function generateComfyImageCommon(prompt, negativePrompt, signal, basePath
     let workflow = (await workflowResponse.json()).replaceAll('"%prompt%"', JSON.stringify(prompt));
     workflow = workflow.replaceAll('"%negative_prompt%"', JSON.stringify(negativePrompt));
 
-    const seed = extension_settings.comfyui_gen.seed >= 0 ? extension_settings.comfyui_gen.seed : Math.round(Math.random() * Number.MAX_SAFE_INTEGER);
+    const seed = profile.seed >= 0 ? profile.seed : Math.round(Math.random() * Number.MAX_SAFE_INTEGER);
     workflow = workflow.replaceAll('"%seed%"', JSON.stringify(seed));
 
-    const denoising_strength = extension_settings.comfyui_gen.denoising_strength === undefined ? 1.0 : extension_settings.comfyui_gen.denoising_strength;
+    const denoising_strength = profile.denoising_strength === undefined ? 1.0 : profile.denoising_strength;
     workflow = workflow.replaceAll('"%denoise%"', JSON.stringify(denoising_strength));
 
-    const clip_skip = isNaN(extension_settings.comfyui_gen.clip_skip) ? -1 : -extension_settings.comfyui_gen.clip_skip;
+    const clip_skip = isNaN(profile.clip_skip) ? -1 : -profile.clip_skip;
     workflow = workflow.replaceAll('"%clip_skip%"', JSON.stringify(clip_skip));
 
     placeholders.forEach(ph => {
-        workflow = workflow.replaceAll(`"%${ph}%"`, JSON.stringify(extension_settings.comfyui_gen[ph]));
+        if (profile[ph] !== undefined) {
+            workflow = workflow.replaceAll(`"%${ph}%"`, JSON.stringify(profile[ph]));
+        }
     });
-    (extension_settings.comfyui_gen.comfy_placeholders ?? []).forEach(ph => {
+    (profile.comfy_placeholders ?? []).forEach(ph => {
         workflow = workflow.replaceAll(`"%${ph.find}%"`, JSON.stringify(substituteParams(ph.replace)));
     });
     if (/%user_avatar%/gi.test(workflow)) {
@@ -4588,7 +4862,7 @@ async function generateComfyImageCommon(prompt, negativePrompt, signal, basePath
  * @param {AbortSignal} signal - An AbortSignal object that can be used to cancel the request.
  * @returns {Promise<{format: string, data: string}>} - A promise that resolves when the image generation and processing are complete.
  */
-async function generateComfyImage(prompt, negativePrompt, signal) {
+async function generateComfyImage(prompt, negativePrompt, signal, profile = getActiveGenerationProfile()) {
     const placeholders = [
         'model',
         'vae',
@@ -4600,7 +4874,7 @@ async function generateComfyImage(prompt, negativePrompt, signal) {
         'height',
         'duration',
     ];
-    return generateComfyImageCommon(prompt, negativePrompt, signal, '/api/sd/comfy', placeholders, extension_settings.comfyui_gen.comfy_url);
+    return generateComfyImageCommon(prompt, negativePrompt, signal, '/api/sd/comfy', placeholders, extension_settings.comfyui_gen.comfy_url, profile);
 }
 
 /**
@@ -4611,7 +4885,7 @@ async function generateComfyImage(prompt, negativePrompt, signal) {
  * @param {AbortSignal} signal - An AbortSignal object that can be used to cancel the request.
  * @returns {Promise<{format: string, data: string}>} - A promise that resolves when the image generation and processing are complete.
  */
-async function generateComfyRunPodImage(prompt, negativePrompt, signal) {
+async function generateComfyRunPodImage(prompt, negativePrompt, signal, profile = getActiveGenerationProfile()) {
     const placeholders = [
         'steps',
         'scale',
@@ -4620,7 +4894,7 @@ async function generateComfyRunPodImage(prompt, negativePrompt, signal) {
         'duration',
     ];
 
-    return generateComfyImageCommon(prompt, negativePrompt, signal, '/api/sd/comfyrunpod', placeholders, extension_settings.comfyui_gen.comfy_runpod_url);
+    return generateComfyImageCommon(prompt, negativePrompt, signal, '/api/sd/comfyrunpod', placeholders, extension_settings.comfyui_gen.comfy_runpod_url, profile);
 }
 
 /**
@@ -5052,11 +5326,12 @@ async function generateWorkersAIImage(prompt, negativePrompt, signal) {
 }
 
 async function onComfyOpenWorkflowEditorClick() {
+    const profile = getActiveGenerationProfile();
     let workflow = await (await fetch('/api/sd/comfy/workflow', {
         method: 'POST',
         headers: getRequestHeaders(),
         body: JSON.stringify({
-            file_name: extension_settings.comfyui_gen.comfy_workflow,
+            file_name: profile.comfy_workflow,
         }),
     })).json();
     const editorHtml = $(await $.get('scripts/extensions/third-party/comfyui-gen/comfyWorkflowEditor.html'));
@@ -5074,7 +5349,7 @@ async function onComfyOpenWorkflowEditorClick() {
             this.classList[found ? 'remove' : 'add']('comfyui_gen_workflow_editor_not_found');
         });
     };
-    $('#comfyui_gen_comfy_workflow_editor_name').text(extension_settings.comfyui_gen.comfy_workflow);
+    $('#comfyui_gen_comfy_workflow_editor_name').text(profile.comfy_workflow);
     $('#comfyui_gen_comfy_workflow_editor_workflow').val(workflow);
     const addPlaceholderDom = (placeholder) => {
         const el = $(`
@@ -5107,7 +5382,7 @@ async function onComfyOpenWorkflowEditorClick() {
         });
         el.find('.comfyui_gen_comfy_workflow_editor_custom_remove').on('click', () => {
             el.remove();
-            const placeholders = extension_settings.comfyui_gen.comfy_placeholders;
+            const placeholders = profile.comfy_placeholders;
             const index = placeholders.indexOf(placeholder);
             if (index !== -1) {
                 placeholders.splice(index, 1);
@@ -5116,18 +5391,18 @@ async function onComfyOpenWorkflowEditorClick() {
         });
     };
     $('#comfyui_gen_comfy_workflow_editor_placeholder_add').on('click', () => {
-        if (!extension_settings.comfyui_gen.comfy_placeholders) {
-            extension_settings.comfyui_gen.comfy_placeholders = [];
+        if (!profile.comfy_placeholders) {
+            profile.comfy_placeholders = [];
         }
         const placeholder = {
             find: '',
             replace: '',
         };
-        extension_settings.comfyui_gen.comfy_placeholders.push(placeholder);
+        profile.comfy_placeholders.push(placeholder);
         addPlaceholderDom(placeholder);
         saveSettingsDebounced();
     });
-    (extension_settings.comfyui_gen.comfy_placeholders ?? []).forEach(placeholder => {
+    (profile.comfy_placeholders ?? []).forEach(placeholder => {
         addPlaceholderDom(placeholder);
     });
     checkPlaceholders();
@@ -5137,7 +5412,7 @@ async function onComfyOpenWorkflowEditorClick() {
             method: 'POST',
             headers: getRequestHeaders(),
             body: JSON.stringify({
-                file_name: extension_settings.comfyui_gen.comfy_workflow,
+                file_name: profile.comfy_workflow,
                 workflow: workflow,
             }),
         });
@@ -5149,6 +5424,7 @@ async function onComfyOpenWorkflowEditorClick() {
 }
 
 async function onComfyNewWorkflowClick() {
+    const profile = getActiveGenerationProfile();
     let name = await callGenericPopup('Workflow name:', POPUP_TYPE.INPUT);
     if (!name) {
         return;
@@ -5156,12 +5432,12 @@ async function onComfyNewWorkflowClick() {
     if (!String(name).toLowerCase().endsWith('.json')) {
         name += '.json';
     }
-    extension_settings.comfyui_gen.comfy_workflow = name;
+    profile.comfy_workflow = name;
     const response = await fetch('/api/sd/comfy/save-workflow', {
         method: 'POST',
         headers: getRequestHeaders(),
         body: JSON.stringify({
-            file_name: extension_settings.comfyui_gen.comfy_workflow,
+            file_name: profile.comfy_workflow,
             workflow: '',
         }),
     });
@@ -5176,6 +5452,7 @@ async function onComfyNewWorkflowClick() {
 }
 
 async function onComfyDeleteWorkflowClick() {
+    const profile = getActiveGenerationProfile();
     const confirm = await callGenericPopup(t`Delete the workflow? This action is irreversible.`, POPUP_TYPE.CONFIRM, '', { okButton: t`Delete`, cancelButton: t`Cancel` });
     if (!confirm) {
         return;
@@ -5184,7 +5461,7 @@ async function onComfyDeleteWorkflowClick() {
         method: 'POST',
         headers: getRequestHeaders(),
         body: JSON.stringify({
-            file_name: extension_settings.comfyui_gen.comfy_workflow,
+            file_name: profile.comfy_workflow,
         }),
     });
     if (!response.ok) {
@@ -5196,7 +5473,8 @@ async function onComfyDeleteWorkflowClick() {
 }
 
 async function onComfyRenameWorkflowClick() {
-    const oldName = extension_settings.comfyui_gen.comfy_workflow;
+    const profile = getActiveGenerationProfile();
+    const oldName = profile.comfy_workflow;
 
     if (!oldName) {
         return;
@@ -5242,7 +5520,11 @@ async function onComfyRenameWorkflowClick() {
         return;
     }
 
-    extension_settings.comfyui_gen.comfy_workflow = newName;
+    for (const candidateProfile of Object.values(extension_settings.comfyui_gen.generation_profiles)) {
+        if (candidateProfile.comfy_workflow === oldName) {
+            candidateProfile.comfy_workflow = newName;
+        }
+    }
     saveSettingsDebounced();
     await loadComfyWorkflows();
 }
@@ -5260,9 +5542,10 @@ async function onComfyRenameWorkflowClick() {
 async function sendMessage(prompt, image, generationType, additionalNegativePrefix, initiator, prefixedPrompt, format) {
     const context = getContext();
     const name = context.groupId ? systemUserName : context.name2;
-    const template = extension_settings.comfyui_gen.prompts[generationMode.MESSAGE];
-    const messageText = substituteParamsExtended(template, { char: name, prompt: prompt, prefixedPrompt: prefixedPrompt });
     const mediaType = isVideo(format) ? MEDIA_TYPE.VIDEO : MEDIA_TYPE.IMAGE;
+    const profile = getGenerationProfile(mediaType === MEDIA_TYPE.VIDEO ? 'video' : 'image');
+    const template = profile.prompts[generationMode.MESSAGE];
+    const messageText = substituteParamsExtended(template, { char: name, prompt: prompt, prefixedPrompt: prefixedPrompt });
     /** @type {MediaAttachment} */
     const mediaAttachment = {
         url: image,
@@ -5343,7 +5626,7 @@ async function addSDGenButtons() {
 
     $(document).on('click', '.comfyui_gen_message_gen', (e) => sdMessageButton($(e.currentTarget), { animate: false }));
     $(document).on('click', '.comfyui_gen_quick_button', (e) => {
-        generatePicture(initiators.wand, {}, e.currentTarget.dataset.param);
+        generatePicture(initiators.wand, {}, e.currentTarget.dataset.param, undefined, undefined, e.currentTarget.dataset.mediaType);
     });
     $(document).on('keydown', '.comfyui_gen_quick_button', (e) => {
         if (e.key === 'Enter' || e.key === ' ') {
@@ -5372,7 +5655,7 @@ async function addSDGenButtons() {
 
         if (action) {
             console.log('doing /comfyui-gen ' + action.param);
-            generatePicture(initiators.wand, {}, action.param);
+            generatePicture(initiators.wand, {}, action.param, undefined, undefined, action.mediaType);
         }
     });
 }
@@ -5396,6 +5679,7 @@ function renderQuickGenerationButtons() {
             title: `Generate with ComfyUI: ${action.label}`,
             'aria-label': action.label,
             'data-param': action.param,
+            'data-media-type': action.mediaType,
         });
         container.append(button);
     }
@@ -5599,9 +5883,11 @@ async function writePromptFields(characterId) {
 async function generateMediaSwipe(mediaAttachment, message, onStart, onComplete, abortController = new AbortController()) {
     const stopListener = () => abortController.abort('Aborted by user');
     const generationType = mediaAttachment.generation_type ?? message?.extra?.generationType ?? generationMode.FREE;
-    let dimensions = { width: extension_settings.comfyui_gen.width, height: extension_settings.comfyui_gen.height };
-    extension_settings.comfyui_gen.original_seed = extension_settings.comfyui_gen.seed;
-    extension_settings.comfyui_gen.seed = extension_settings.comfyui_gen.seed >= 0 ? Math.round(Math.random() * (Math.pow(2, 32) - 1)) : -1;
+    const mediaType = mediaAttachment.type === MEDIA_TYPE.VIDEO ? 'video' : 'image';
+    const profile = structuredClone(getGenerationProfile(mediaType));
+    const ui = getGenerationUiLabels(mediaType);
+    profile.seed = profile.seed >= 0 ? Math.round(Math.random() * (Math.pow(2, 32) - 1)) : -1;
+    let dimensions = { width: profile.width, height: profile.height };
 
     /** @type {MediaAttachment} */
     const result = {
@@ -5620,8 +5906,8 @@ async function generateMediaSwipe(mediaAttachment, message, onStart, onComplete,
             negative: savedNegative,
             resolution: mediaAttachment.width && mediaAttachment.height ? `${mediaAttachment.width}x${mediaAttachment.height}` : null,
         };
-        const prompt = await refinePrompt(savedPrompt, refineArgs);
-        dimensions = setTypeSpecificDimensions(generationType, refineArgs.resolution ? mediaAttachment : null);
+        const prompt = await refinePrompt(savedPrompt, refineArgs, profile, mediaType);
+        dimensions = setTypeSpecificDimensions(generationType, refineArgs.resolution ? mediaAttachment : null, profile);
 
         const context = getContext();
         const characterName = context.groupId
@@ -5631,14 +5917,14 @@ async function generateMediaSwipe(mediaAttachment, message, onStart, onComplete,
         // Show non-blocking stoppable toast for this generation
         loaderHandle = loader.show({
             blocking: false,
-            slug: `${MODULE_NAME}-image-generation`,
-            title: t`Image Generation`,
-            message: t`Generating an image...`,
+            slug: `${MODULE_NAME}-${mediaType}-generation`,
+            title: ui.title,
+            message: ui.generating,
             onStop: stopListener,
         });
 
         onStart();
-        result.url = await sendGenerationRequest(generationType, prompt, refineArgs.negative, characterName, callback, initiators.swipe, abortController.signal);
+        result.url = await sendGenerationRequest(generationType, prompt, refineArgs.negative, characterName, callback, initiators.swipe, abortController.signal, mediaType, profile);
         result.generation_type = generationType;
         result.title = prompt;
         result.negative = refineArgs.negative;
@@ -5648,9 +5934,7 @@ async function generateMediaSwipe(mediaAttachment, message, onStart, onComplete,
         }
     } finally {
         onComplete();
-        restoreOriginalDimensions(dimensions);
-        extension_settings.comfyui_gen.seed = extension_settings.comfyui_gen.original_seed;
-        delete extension_settings.comfyui_gen.original_seed;
+        restoreOriginalDimensions(dimensions, profile);
         await loaderHandle.hide();
     }
 
@@ -5754,7 +6038,7 @@ function registerFunctionTool() {
             properties: {
                 prompt: {
                     type: 'string',
-                    description: extension_settings.comfyui_gen.prompts[generationMode.TOOL] || promptTemplates[generationMode.TOOL],
+                    description: getGenerationProfile('image').prompts[generationMode.TOOL] || defaultGenerationProfiles.image.prompts[generationMode.TOOL],
                 },
             },
             required: [
@@ -5765,7 +6049,7 @@ function registerFunctionTool() {
             if (!isValidState()) throw new Error('Image generation is not configured.');
             if (!args) throw new Error('Missing arguments');
             if (!args.prompt) throw new Error('Missing prompt');
-            const url = await generatePicture(initiators.tool, {}, args.prompt);
+            const url = await generatePicture(initiators.tool, {}, args.prompt, undefined, undefined, 'image');
             return encodeURI(url);
         },
     });
@@ -6057,7 +6341,7 @@ export async function init() {
         helpString: 'If an argument is provided, change the style of the image generation, e.g. <code>/comfyui-gen-style MyStyle</code>. Returns the current style.',
         callback: async (_args, name) => {
             if (!name) {
-                return extension_settings.comfyui_gen.style;
+                return getActiveGenerationProfile().style;
             }
             const option = document.querySelector(`#comfyui_gen_style [value="${name}"]`);
             if (!(option instanceof HTMLOptionElement)) {
@@ -6065,7 +6349,7 @@ export async function init() {
             }
             option.selected = true;
             onStyleSelect();
-            return extension_settings.comfyui_gen.style;
+            return getActiveGenerationProfile().style;
         },
     }));
 
@@ -6094,6 +6378,7 @@ export async function init() {
     }
     settingsContainer.append(template);
     $('#comfyui_gen_source').on('change', onSourceChange);
+    $('#comfyui_gen_generation_profile').on('change', onGenerationProfileChange);
     $('#comfyui_gen_scale').on('input', onScaleInput);
     $('#comfyui_gen_steps').on('input', onStepsInput);
     $('#comfyui_gen_duration').on('input', onDurationInput);

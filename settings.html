@@ -10,6 +10,11 @@
             <div class="inline-drawer-icon fa-solid fa-circle-chevron-down down"></div>
         </div>
         <div class="inline-drawer-content">
+            <label for="comfyui_gen_generation_profile">Generation profile</label>
+            <select id="comfyui_gen_generation_profile" class="text_pole">
+                <option value="image">Image</option>
+                <option value="video">Video</option>
+            </select>
             <label for="comfyui_gen_refine_mode" class="checkbox_label" data-i18n="[title]sd_refine_mode" title="Allow to edit prompts manually before sending them to generation API">
                 <input id="comfyui_gen_refine_mode" type="checkbox" />
                 <span data-i18n="sd_refine_mode_txt">Edit prompts before generation</span>
@@ -477,7 +482,7 @@
                 </div>
             </div>
 
-            <div class="flex-container marginTop5" data-comfyui-gen-source="comfy">
+            <div class="flex-container marginTop5" data-comfyui-gen-source="comfy" data-comfyui-gen-profile="video">
                 <div class="alignitemscenter flex-container flexFlowColumn flexGrow flexShrink gap0 flexBasis48p">
                     <small>
                         <span data-i18n="Duration">Duration</span>
@@ -676,6 +681,7 @@
                 Show selected generation actions beside the chat send controls.
             </small>
             <div class="flex-container flexFlowColumn marginTopBot5 flexGap10">
+                <strong>Image generation buttons</strong>
                 <label for="comfyui_gen_quick_button_you" class="checkbox_label">
                     <span class="flex1" data-i18n="sd_Yourself">Yourself</span>
                     <input id="comfyui_gen_quick_button_you" class="comfyui_gen_quick_button_toggle" data-setting="quick_button_you" type="checkbox" />
@@ -704,15 +710,51 @@
                     <span class="flex1" data-i18n="sd_Background">Background</span>
                     <input id="comfyui_gen_quick_button_background" class="comfyui_gen_quick_button_toggle" data-setting="quick_button_background" type="checkbox" />
                 </label>
+                <strong>Video generation buttons</strong>
+                <label for="comfyui_gen_video_quick_button_you" class="checkbox_label">
+                    <span class="flex1" data-i18n="sd_Yourself">Yourself</span>
+                    <input id="comfyui_gen_video_quick_button_you" class="comfyui_gen_quick_button_toggle" data-setting="video_quick_button_you" type="checkbox" />
+                </label>
+                <label for="comfyui_gen_video_quick_button_face" class="checkbox_label">
+                    <span class="flex1" data-i18n="sd_Your_Face">Your Face</span>
+                    <input id="comfyui_gen_video_quick_button_face" class="comfyui_gen_quick_button_toggle" data-setting="video_quick_button_face" type="checkbox" />
+                </label>
+                <label for="comfyui_gen_video_quick_button_me" class="checkbox_label">
+                    <span class="flex1" data-i18n="sd_Me">Me</span>
+                    <input id="comfyui_gen_video_quick_button_me" class="comfyui_gen_quick_button_toggle" data-setting="video_quick_button_me" type="checkbox" />
+                </label>
+                <label for="comfyui_gen_video_quick_button_world" class="checkbox_label">
+                    <span class="flex1" data-i18n="sd_The_Whole_Story">The Whole Story</span>
+                    <input id="comfyui_gen_video_quick_button_world" class="comfyui_gen_quick_button_toggle" data-setting="video_quick_button_world" type="checkbox" />
+                </label>
+                <label for="comfyui_gen_video_quick_button_last" class="checkbox_label">
+                    <span class="flex1" data-i18n="sd_The_Last_Message">The Last Message</span>
+                    <input id="comfyui_gen_video_quick_button_last" class="comfyui_gen_quick_button_toggle" data-setting="video_quick_button_last" type="checkbox" />
+                </label>
+                <label for="comfyui_gen_video_quick_button_raw_last" class="checkbox_label">
+                    <span class="flex1" data-i18n="sd_Raw_Last_Message">Raw Last Message</span>
+                    <input id="comfyui_gen_video_quick_button_raw_last" class="comfyui_gen_quick_button_toggle" data-setting="video_quick_button_raw_last" type="checkbox" />
+                </label>
+                <label for="comfyui_gen_video_quick_button_background" class="checkbox_label">
+                    <span class="flex1" data-i18n="sd_Background">Background</span>
+                    <input id="comfyui_gen_video_quick_button_background" class="comfyui_gen_quick_button_toggle" data-setting="video_quick_button_background" type="checkbox" />
+                </label>
             </div>
         </div>
     </div>
     <div class="inline-drawer">
         <div class="inline-drawer-toggle inline-drawer-header">
-            <b>ComfyUI Prompt Templates</b>
+            <b>Image Prompt Templates</b>
             <div class="inline-drawer-icon fa-solid fa-circle-chevron-down down"></div>
         </div>
         <div id="comfyui_gen_prompt_templates" class="inline-drawer-content">
         </div>
+    </div>
+    <div class="inline-drawer">
+        <div class="inline-drawer-toggle inline-drawer-header">
+            <b>Video Prompt Templates</b>
+            <div class="inline-drawer-icon fa-solid fa-circle-chevron-down down"></div>
+        </div>
+        <div id="comfyui_gen_video_prompt_templates" class="inline-drawer-content"></div>
     </div>
 </div>

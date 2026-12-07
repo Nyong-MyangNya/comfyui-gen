@@ -14,6 +14,12 @@ ComfyUI 워크플로를 사용해 이미지와 비디오를 생성하는 SillyTa
 
 이 저장소의 파일을 SillyTavern 설치 폴더 안의 `public/scripts/extensions/third-party/comfyui-gen`에 넣으세요.
 
+## 이미지 및 비디오 프로필
+
+확장 설정에서 **Image** 또는 **Video**를 선택해 각 프로필의 생성 옵션, 프롬프트 템플릿, ComfyUI 워크플로를 편집할 수 있습니다. Duration 옵션은 Video 프로필에만 표시됩니다. ComfyUI 서버 연결 설정은 두 프로필이 공유합니다. 비디오 생성에는 ComfyUI 소스가 필요합니다.
+
+업데이트 시 기존의 공용 생성 설정과 프롬프트 템플릿은 Video 프로필에 보존됩니다. Image 프로필은 내장 Stable Diffusion의 이미지 프롬프트 템플릿과 기본 생성 설정으로 시작합니다.
+
 ## 라이선스
 
 이 파생 저작물은 기반이 된 SillyTavern 프로젝트와 동일하게 GNU Affero General Public License 버전 3(AGPL-3.0)에 따라 배포됩니다. 자세한 내용은 [LICENSE](./LICENSE)를 참고하세요.
