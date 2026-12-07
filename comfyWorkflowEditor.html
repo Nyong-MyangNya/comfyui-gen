@@ -1,0 +1,44 @@
+<div id="comfyui_gen_comfy_workflow_editor_template">
+    <div class="comfyui_gen_comfy_workflow_editor">
+        <h3><strong>ComfyUI Workflow Editor: <span id="comfyui_gen_comfy_workflow_editor_name"></span></strong></h3>
+        <div class="comfyui_gen_comfy_workflow_editor_content">
+            <div class="flex-container flexFlowColumn comfyui_gen_comfy_workflow_editor_workflow_container">
+                <label for="comfyui_gen_comfy_workflow_editor_workflow">Workflow (JSON)</label>
+                <textarea id="comfyui_gen_comfy_workflow_editor_workflow" class="text_pole wide100p textarea_compact flex1" placeholder="Insert your ComfyUI workflow here by copying the JSON data obtained via the 'Save (API Format)' option. This option becomes available after enabling 'Dev Mode' in the settings. Remember to replace specific values within your workflow with placeholders as required for your use case."></textarea>
+            </div>
+            <div class="comfyui_gen_comfy_workflow_editor_placeholder_container">
+                <div>Placeholders</div>
+                <ul class="comfyui_gen_comfy_workflow_editor_placeholder_list">
+                    <li data-placeholder="prompt" class="comfyui_gen_comfy_workflow_editor_not_found">"%prompt%"</li>
+                    <li data-placeholder="negative_prompt" class="comfyui_gen_comfy_workflow_editor_not_found">"%negative_prompt%"</li>
+                    <li data-placeholder="model" class="comfyui_gen_comfy_workflow_editor_not_found">"%model%"</li>
+                    <li data-placeholder="vae" class="comfyui_gen_comfy_workflow_editor_not_found">"%vae%"</li>
+                    <li data-placeholder="sampler" class="comfyui_gen_comfy_workflow_editor_not_found">"%sampler%"</li>
+                    <li data-placeholder="scheduler" class="comfyui_gen_comfy_workflow_editor_not_found">"%scheduler%"</li>
+                    <li data-placeholder="steps" class="comfyui_gen_comfy_workflow_editor_not_found">"%steps%"</li>
+                    <li data-placeholder="scale" class="comfyui_gen_comfy_workflow_editor_not_found">"%scale%"</li>
+                    <li data-placeholder="denoise" class="comfyui_gen_comfy_workflow_editor_not_found">"%denoise%"</li>
+                    <li data-placeholder="clip_skip" class="comfyui_gen_comfy_workflow_editor_not_found">"%clip_skip%"</li>
+                    <li data-placeholder="width" class="comfyui_gen_comfy_workflow_editor_not_found">"%width%"</li>
+                    <li data-placeholder="height" class="comfyui_gen_comfy_workflow_editor_not_found">"%height%"</li>
+                    <li data-placeholder="duration" class="comfyui_gen_comfy_workflow_editor_not_found">"%duration%"</li>
+                    <li data-placeholder="user_avatar" class="comfyui_gen_comfy_workflow_editor_not_found">"%user_avatar%"</li>
+                    <li data-placeholder="char_avatar" class="comfyui_gen_comfy_workflow_editor_not_found">"%char_avatar%"</li>
+                    <li data-placeholder="char_avatar_2" class="comfyui_gen_comfy_workflow_editor_not_found">"%char_avatar_2%"</li>
+                    <li><small>Use "%char_avatar_3%", "%char_avatar_4%", etc. for further group members, in group order.</small></li>
+                    <li><hr></li>
+                    <li data-placeholder="seed" class="comfyui_gen_comfy_workflow_editor_not_found">
+                        "%seed%"
+                        <a href="javascript:;" class="notes-link"><span class="note-link-span" title="Will generate a new random seed in SillyTavern that is then used in the ComfyUI workflow.">?</span></a>
+                    </li>
+                </ul>
+                <div>Custom</div>
+                <div class="comfyui_gen_comfy_workflow_editor_placeholder_actions">
+                    <span id="comfyui_gen_comfy_workflow_editor_placeholder_add" title="Add custom placeholder">+</span>
+                </div>
+                <ul class="comfyui_gen_comfy_workflow_editor_placeholder_list" id="comfyui_gen_comfy_workflow_editor_placeholder_list_custom">
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,17 @@
+{
+    "display_name": "ComfyUI Generation",
+    "loading_order": 10,
+    "requires": [],
+    "optional": [
+        "sd"
+    ],
+    "generate_interceptor": "ComfyUI_Gen_ProcessTriggers",
+    "js": "index.js",
+    "css": "style.css",
+    "author": "Cohee#1207",
+    "version": "1.0.0",
+    "homePage": "https://github.com/SillyTavern/SillyTavern",
+    "hooks": {
+        "activate": "init"
+    }
+}

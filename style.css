@@ -1,0 +1,111 @@
+#comfyui_gen_dropdown {
+    z-index: 30000;
+    backdrop-filter: blur(var(--SmartThemeBlurStrength));
+}
+
+#comfyui_gen_quick_buttons {
+    display: flex;
+    align-items: center;
+    gap: 0.2em;
+}
+
+#rightSendForm > #comfyui_gen_quick_buttons {
+    width: auto;
+    height: auto;
+    flex: 0 0 auto;
+}
+
+.comfyui_gen_quick_button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex: 0 0 var(--bottomFormBlockSize);
+    width: var(--bottomFormBlockSize);
+    height: var(--bottomFormBlockSize);
+    cursor: pointer;
+}
+
+#comfyui_gen_comfy_open_workflow_editor {
+    display: flex;
+    flex-direction: row;
+    gap: 10px;
+    width: fit-content;
+}
+
+#comfyui_gen_comfy_workflow_editor_template {
+    height: 100%;
+}
+
+.comfyui_gen_comfy_workflow_editor {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+}
+
+.comfyui_gen_comfy_workflow_editor_content {
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: row;
+}
+
+.comfyui_gen_comfy_workflow_editor_workflow_container {
+    flex: 1 1 auto;
+}
+
+#comfyui_gen_comfy_workflow_editor_workflow {
+    font-family: monospace;
+}
+
+.comfyui_gen_comfy_workflow_editor_placeholder_container {
+    flex: 0 0 auto;
+}
+
+.comfyui_gen_comfy_workflow_editor_placeholder_list {
+    font-size: x-small;
+    list-style: none;
+    margin: 5px 0;
+    padding: 3px 5px;
+    text-align: left;
+}
+
+.comfyui_gen_comfy_workflow_editor_placeholder_list>li[data-placeholder]:before {
+    content: "✅ ";
+}
+
+.comfyui_gen_comfy_workflow_editor_placeholder_list>li.comfyui_gen_comfy_workflow_editor_not_found:before {
+    content: "❌ ";
+}
+
+.comfyui_gen_comfy_workflow_editor_placeholder_list>li>.notes-link {
+    cursor: help;
+}
+
+.comfyui_gen_comfy_workflow_editor_placeholder_list input {
+    font-size: inherit;
+    margin: 0;
+}
+.comfyui_gen_comfy_workflow_editor_custom_remove, #comfyui_gen_comfy_workflow_editor_placeholder_add {
+    cursor: pointer;
+    font-weight: bold;
+    width: 1em;
+    opacity: 0.5;
+    &:hover {
+        opacity: 1;
+    }
+}
+
+.comfyui_gen_settings .flex1.checkbox_label input[type="checkbox"] {
+    margin-right: 5px;
+    margin-left: 5px;
+}
+
+#comfyui_gen_dimensions_block {
+    position: relative;
+}
+
+#comfyui_gen_swap_dimensions {
+    position: absolute;
+    left: 50%;
+    top: 0;
+    transform: translateX(-50%);
+}
