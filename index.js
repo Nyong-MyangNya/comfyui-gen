@@ -66,6 +66,7 @@ import { ToolManager } from '../../../tool-calling.js';
 import { macros, MacroCategory } from '../../../macros/macro-system.js';
 import { t, translate } from '../../../i18n.js';
 import { oai_settings } from '../../../openai.js';
+import { textgen_types, textgenerationwebui_settings } from '../../../textgen-settings.js';
 import { power_user } from '/scripts/power-user.js';
 import { MacrosParser } from '/scripts/macros.js';
 import { ActionLoaderHandle, loader } from '/scripts/action-loader.js';
@@ -483,6 +484,7 @@ const defaultSettings = {
     free_extend: false,
     function_tool: false,
     minimal_prompt_processing: false,
+    unload_koboldcpp_before_generation: false,
 
     prompts: videoPromptTemplates,
 
@@ -867,6 +869,7 @@ async function loadSettings() {
     }
 
     $('#comfyui_gen_source').val(extension_settings.comfyui_gen.source);
+    $('#comfyui_gen_unload_koboldcpp_before_generation').prop('checked', extension_settings.comfyui_gen.unload_koboldcpp_before_generation);
     isLoadingSettings = true;
     try {
         $('#comfyui_gen_hr_scale').val(extension_settings.comfyui_gen.hr_scale).trigger('input');
@@ -1101,6 +1104,11 @@ function onSnapInput() {
 
 function onMinimalPromptProcessing() {
     getActiveGenerationProfile().minimal_prompt_processing = !!$(this).prop('checked');
+    saveSettingsDebounced();
+}
+
+function onUnloadKoboldCppBeforeGenerationInput() {
+    extension_settings.comfyui_gen.unload_koboldcpp_before_generation = !!$(this).prop('checked');
     saveSettingsDebounced();
 }
 
@@ -3510,6 +3518,80 @@ async function unloadComfyModelsOnCancel() {
     }
 }
 
+function getKoboldCppEndpointUrl(endpoint) {
+    const server = textgenerationwebui_settings.server_urls[textgen_types.KOBOLDCPP];
+    if (!server) {
+        throw new Error('KoboldCpp server URL is not set.');
+    }
+
+    const url = new URL(server);
+    const basePath = url.pathname
+        .replace(/\/(?:api\/)?v1\/?$/i, '')
+        .replace(/\/api\/?$/i, '')
+        .replace(/\/+$/, '');
+    url.pathname = `${basePath}/${endpoint}`;
+    url.search = '';
+    url.hash = '';
+    return url.toString();
+}
+
+function getKoboldCppRequestHeaders() {
+    const headers = { 'Content-Type': 'application/json' };
+    const apiKey = secret_state[SECRET_KEYS.KOBOLDCPP];
+    if (apiKey) {
+        headers.Authorization = `Bearer ${apiKey}`;
+    }
+    return headers;
+}
+
+async function unloadKoboldCppModel(signal) {
+    const headers = getKoboldCppRequestHeaders();
+    const unloadUrl = getKoboldCppEndpointUrl('api/admin/reload_config');
+    const unloadResponse = await fetch(unloadUrl, {
+        method: 'POST',
+        headers,
+        body: JSON.stringify({ filename: 'unload_model' }),
+        signal,
+    });
+
+    let unloadResult;
+    try {
+        unloadResult = await unloadResponse.json();
+    } catch (error) {
+        throw new Error(`KoboldCpp returned an invalid response while unloading its model: ${error.message}`);
+    }
+
+    if (!unloadResponse.ok || unloadResult?.success !== true) {
+        throw new Error('KoboldCpp rejected the model unload request. Enable Admin and Admin Directory in KoboldCpp, and make its admin password match the KoboldCpp API key saved in SillyTavern.');
+    }
+
+    const modelStatusUrl = getKoboldCppEndpointUrl('v1/model');
+    const timeoutAt = Date.now() + 60000;
+    let lastStatusError;
+
+    while (Date.now() < timeoutAt) {
+        signal?.throwIfAborted();
+        try {
+            const statusResponse = await fetch(modelStatusUrl, { headers, signal });
+            if (statusResponse.ok) {
+                const status = await statusResponse.json();
+                if (status.result === 'inactive') {
+                    return;
+                }
+            }
+        } catch (error) {
+            if (signal?.aborted) {
+                throw error;
+            }
+            lastStatusError = error;
+        }
+        await delay(1000);
+    }
+
+    const reason = lastStatusError ? ` Last status error: ${lastStatusError.message}` : '';
+    throw new Error(`Timed out waiting for KoboldCpp to unload its model.${reason}`);
+}
+
 /**
  * Generates an image based on the given trigger word.
  * @param {string} initiator The initiator of the image generation
@@ -3612,6 +3694,16 @@ async function generatePicture(initiator, args, trigger, message, callback, medi
             message: ui.generating,
             onStop: stopListener,
         });
+
+        if (
+            extension_settings.comfyui_gen.unload_koboldcpp_before_generation
+            && extension_settings.comfyui_gen.source === sources.comfy
+            && main_api === 'textgenerationwebui'
+            && textgenerationwebui_settings.type === textgen_types.KOBOLDCPP
+        ) {
+            console.info('Unloading the KoboldCpp model before ComfyUI generation.');
+            await unloadKoboldCppModel(abortController.signal);
+        }
 
         // generate the image
         imagePath = await sendGenerationRequest(generationType, prompt, negativePromptPrefix, characterName, callback, initiator, abortController.signal, mediaType, profile);
@@ -6517,6 +6609,7 @@ export async function init() {
     $('#comfyui_gen_multimodal_captioning').on('input', onMultimodalCaptioningInput);
     $('#comfyui_gen_snap').on('input', onSnapInput);
     $('#comfyui_gen_minimal_prompt_processing').on('input', onMinimalPromptProcessing);
+    $('#comfyui_gen_unload_koboldcpp_before_generation').on('input', onUnloadKoboldCppBeforeGenerationInput);
     $('#comfyui_gen_clip_skip').on('input', onClipSkipInput);
     $('#comfyui_gen_seed').on('input', onSeedInput);
     $('#comfyui_gen_character_prompt_share').on('input', onCharacterPromptShareInput);

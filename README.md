@@ -22,6 +22,8 @@ On upgrade, existing shared generation settings and prompt templates are retaine
 
 LLM-generated image and video prompts are requested as JSON with a `prompt` string field. The extension extracts that field and uses it as the generation prompt.
 
+The optional **Unload KoboldCpp model before generation** setting unloads the active KoboldCpp model after prompt generation and before ComfyUI starts. It requires KoboldCpp's **Admin** and **Admin Directory** options. If an admin password is set, it must match the KoboldCpp API key saved in SillyTavern. The model remains unloaded after image/video generation and must be manually reloaded before chatting again. The setting is ignored when another text-generation API or generation source is active.
+
 ## License
 
 This derivative work is distributed under the GNU Affero General Public License, version 3 (AGPL-3.0), consistent with the SillyTavern project it is based on. See [LICENSE](./LICENSE).

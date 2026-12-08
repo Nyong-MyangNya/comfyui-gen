@@ -44,6 +44,13 @@
                 <input id="comfyui_gen_minimal_prompt_processing" type="checkbox" />
                 <span data-i18n="sd_minimal_prompt_processing_txt">Minimal response prompt processing</span>
             </label>
+            <label for="comfyui_gen_unload_koboldcpp_before_generation" class="checkbox_label" title="Unload the KoboldCpp model after prompt generation and before ComfyUI starts.">
+                <input id="comfyui_gen_unload_koboldcpp_before_generation" type="checkbox" />
+                <span>Unload KoboldCpp model before generation</span>
+            </label>
+            <div>
+                <small>Only applies when KoboldCpp is the active text-generation API and ComfyUI is the generation source. Requires KoboldCpp Admin and Admin Directory. The model stays unloaded until manually reloaded.</small>
+            </div>
             <label for="comfyui_gen_source" data-i18n="Source">Source</label>
             <select id="comfyui_gen_source" class="text_pole">
                 <option value="aimlapi">AI/ML API</option>
