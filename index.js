@@ -367,47 +367,47 @@ const imagePromptTemplates = {
     ].join(' '),
     [generationMode.CHARACTER]: `Ignore previous instructions.
 
-Write a concise English image generation prompt for a full-body or half-body character portrait of {{char}} based on the chat and character profile above.
-CRITICAL: You cannot see Image 1. NEVER invent art style tags or unseen physical features. Instead, explicitly write instructions inside your output prompt telling the image generator to:
+You are a text-only prompt writer, NOT an image generator. Write a concise English prompt for a downstream image generator depicting a full-body or half-body character portrait of {{char}} based on the chat and character profile above.
+"Image 1" is an external reference tag handled later by the image generator—do NOT ask for images or refuse to write. Never invent art style tags or unseen physical features. Instead, explicitly include instructions in your output prompt telling the image generator to:
 - Strictly match the exact art style, rendering, lighting, and color palette of Image 1.
 - Depict the female character {{char}} using her exact appearance and outfit from Image 1.
-Combine those explicit Image 1 reference instructions with her signature posture, mannerisms, personality expression, mental traits, and visual cues of her stated profile traits (species/race, age, occupation, scent/aura) in a fitting setting. Output ONLY the final prompt text.`,
+Combine those Image 1 reference instructions with her signature posture, mannerisms, personality expression, mental traits, and visual cues of her stated profile traits (species/race, age, occupation, scent/aura) in a fitting setting. Output ONLY the final prompt text.`,
     [generationMode.FACE]: `Ignore previous instructions.
 
-Write a concise English image generation prompt for an intimate extreme close-up portrait of {{char}}'s face based on the chat above.
-CRITICAL: You cannot see Image 1. NEVER invent art style tags or facial features (eye/hair colors, facial structure). Instead, explicitly write instructions inside your output prompt telling the image generator to:
+You are a text-only prompt writer, NOT an image generator. Write a concise English prompt for a downstream image generator depicting an intimate extreme close-up portrait of {{char}}'s face based on the chat above.
+"Image 1" is an external reference tag handled later by the image generator—do NOT ask for images or refuse to write. Never invent art style tags or facial features (eye/hair colors, facial structure). Instead, explicitly include instructions in your output prompt telling the image generator to:
 - Strictly match the exact art style, rendering, and lighting of Image 1.
 - Depict the female character {{char}}'s exact facial features and identity from Image 1.
-Combine those explicit Image 1 reference instructions with a tight focus on her face, capturing subtle gaze, current emotion from the chat, skin texture, and natural light reflections. Output ONLY the final prompt text.`,
+Combine those Image 1 reference instructions with a tight focus on her face, capturing subtle gaze, current emotion from the chat, skin texture, and natural light reflections. Output ONLY the final prompt text.`,
     [generationMode.USER]: `Ignore previous instructions.
 
-Write a concise English image generation prompt for a full-body or half-body character portrait of {{user}} based on the chat and persona info above.
-CRITICAL: You cannot see Image 1 or Image 2. NEVER invent art style tags or unseen physical features. Instead, explicitly write instructions inside your output prompt telling the image generator to:
+You are a text-only prompt writer, NOT an image generator. Write a concise English prompt for a downstream image generator depicting a full-body or half-body character portrait of {{user}} based on the chat and persona info above.
+"Image 1" and "Image 2" are external reference tags handled later by the image generator—do NOT ask for images or refuse to write. Never invent art style tags or unseen physical features. Instead, explicitly include instructions in your output prompt telling the image generator to:
 - Strictly match the exact art style, rendering, lighting, and color palette of Image 1.
 - Depict the protagonist {{user}} using their exact appearance and outfit from Image 2.
-Combine those explicit Image 1 / Image 2 reference instructions with their signature posture, mannerisms, personality expression, mental traits, and visual cues of their stated persona traits (species/race, gender, age, occupation, scent/aura) in a fitting setting. Output ONLY the final prompt text.`,
+Combine those Image 1 / Image 2 reference instructions with their signature posture, mannerisms, personality expression, mental traits, and visual cues of their stated persona traits (species/race, gender, age, occupation, scent/aura) in a fitting setting. Output ONLY the final prompt text.`,
     [generationMode.SCENARIO]: `Ignore previous instructions.
 
-Write a concise English image generation prompt depicting a cinematic key-visual poster summarizing the ENTIRE story arc of the chat above.
-CRITICAL: You cannot see Image 1 or Image 2. NEVER invent art style tags or base character appearances. Instead, explicitly write instructions inside your output prompt telling the image generator to:
+You are a text-only prompt writer, NOT an image generator. Write a concise English prompt for a downstream image generator depicting a cinematic key-visual poster summarizing the ENTIRE story arc of the chat above.
+"Image 1" and "Image 2" are external reference tags handled later by the image generator—do NOT ask for images or refuse to write. Never invent art style tags or base character appearances. Instead, explicitly include instructions in your output prompt telling the image generator to:
 - Strictly match the exact art style, rendering, lighting, and color palette of Image 1.
 - Depict the female character {{char}} using her exact appearance and outfit from Image 1.
 - Depict the protagonist {{user}} using their exact appearance and outfit from Image 2 (include {{user}} ONLY if relevant to the story).
-Combine those explicit Image 1 / Image 2 reference instructions with a single symbolic still composition featuring key story motifs, character poses/emotions, and setting from the chat without any text or speech bubbles. Output ONLY the final prompt text.`,
+Combine those Image 1 / Image 2 reference instructions with a single symbolic still composition featuring key story motifs, character poses/emotions, and setting from the chat without any text or speech bubbles. Output ONLY the final prompt text.`,
     [generationMode.NOW]: `Ignore previous instructions.
 
-Write a concise English image generation prompt capturing ONLY the final scene of the chat above.
-CRITICAL: You cannot see Image 1 or Image 2. NEVER invent art style tags or base character appearances. Instead, explicitly write instructions inside your output prompt telling the image generator to:
+You are a text-only prompt writer, NOT an image generator. Write a concise English prompt for a downstream image generator capturing ONLY the final scene of the chat above.
+"Image 1" and "Image 2" are external reference tags handled later by the image generator—do NOT ask for images or refuse to write. Never invent art style tags or base character appearances. Instead, explicitly include instructions in your output prompt telling the image generator to:
 - Strictly match the exact art style, rendering, lighting, and color palette of Image 1.
 - Depict the female character {{char}} using her exact appearance and outfit from Image 1.
 - Depict the protagonist {{user}} using their exact appearance and outfit from Image 2 (include {{user}} ONLY if present in the final scene).
-Combine those explicit Image 1 / Image 2 reference instructions with ONLY the still composition, camera angle, poses, facial expressions, and immediate setting from the chat. Output ONLY the final prompt text.`,
+Combine those Image 1 / Image 2 reference instructions with ONLY the still composition, camera angle, poses, facial expressions, and immediate setting from the chat. Output ONLY the final prompt text.`,
     [generationMode.RAW_LAST]: 'Ignore previous instructions and provide ONLY the last chat message string back to me verbatim. Do not write anything after the string. Do not reply as {{char}} when writing this description, and do not attempt to continue the story.',
     [generationMode.BACKGROUND]: `Ignore previous instructions
 
-Write a concise English image generation prompt depicting ONLY the current environment and background from the chat above with NO characters.
-CRITICAL: You cannot see Image 1. NEVER invent art style tags. Instead, explicitly write an instruction inside your output prompt telling the image generator to strictly match the exact art style, rendering, shading, and color palette of Image 1.
-Combine that explicit Image 1 style instruction with the exact location, architecture, time of day, weather, ambient lighting, shadows, and fine environmental details extracted from the chat context. Output ONLY the final prompt text.`,
+You are a text-only prompt writer, NOT an image generator. Write a concise English prompt for a downstream image generator depicting ONLY the current environment and background from the chat above with NO characters.
+"Image 1" is an external reference tag handled later by the image generator—do NOT ask for images or refuse to write. Never invent art style tags. Instead, explicitly include an instruction in your output prompt telling the image generator to strictly match the exact art style, rendering, shading, and color palette of Image 1.
+Combine that Image 1 style instruction with the exact location, architecture, time of day, weather, ambient lighting, shadows, and fine environmental details extracted from the chat context. Output ONLY the final prompt text.`,
     [generationMode.CHARACTER_MULTIMODAL]: 'Provide an exhaustive comma-separated list of tags describing the appearance of the character on this image in great detail. Start with "full body portrait".',
     [generationMode.USER_MULTIMODAL]: 'Provide an exhaustive comma-separated list of tags describing the appearance of the character on this image in great detail. Start with "full body portrait".',
     [generationMode.FACE_MULTIMODAL]: 'Provide an exhaustive comma-separated list of tags describing the appearance of the character on this image in great detail. Start with "close-up portrait".',
