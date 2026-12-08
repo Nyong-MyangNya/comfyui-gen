@@ -192,7 +192,7 @@ const messageTrigger = {
 
 const videoPromptTemplates = {
     // Not really a prompt template, rather an outcome message template and function tool prompt
-    [generationMode.MESSAGE]: '[{{char}} sends a video that contains: {{prompt}}].',
+    [generationMode.MESSAGE]: '',
     [generationMode.TOOL]: [
         'The text prompt used to generate the video.',
         'Must describe the desired video clearly, including its subjects, actions, camera movement, and scene progression.',
@@ -3379,6 +3379,56 @@ function processReply(str) {
     return String(str);
 }
 
+function extractPromptFromJson(response) {
+    const text = String(response ?? '').trim();
+
+    for (let start = 0; start < text.length; start++) {
+        if (text[start] !== '{') {
+            continue;
+        }
+
+        let depth = 0;
+        let inString = false;
+        let escaped = false;
+
+        for (let end = start; end < text.length; end++) {
+            const character = text[end];
+
+            if (inString) {
+                if (escaped) {
+                    escaped = false;
+                } else if (character === '\\') {
+                    escaped = true;
+                } else if (character === '"') {
+                    inString = false;
+                }
+                continue;
+            }
+
+            if (character === '"') {
+                inString = true;
+            } else if (character === '{') {
+                depth++;
+            } else if (character === '}') {
+                depth--;
+                if (depth === 0) {
+                    try {
+                        const parsed = JSON.parse(text.slice(start, end + 1));
+                        if (typeof parsed.prompt === 'string' && parsed.prompt.trim()) {
+                            return parsed.prompt.trim();
+                        }
+                    } catch {
+                        // Continue searching in case the response contains prose before the JSON.
+                    }
+                    break;
+                }
+            }
+        }
+    }
+
+    throw new Error('The LLM response must contain a JSON object with a non-empty "prompt" string.');
+}
+
 function getRawLastMessage(mediaType = 'image') {
     const getLastUsableMessage = () => {
         for (const message of context.chat.slice().reverse()) {
@@ -3857,13 +3907,18 @@ async function generatePrompt(quietPrompt, mediaType = 'image') {
     eventSource.on(event_types.CHAT_COMPLETION_PROMPT_READY, onChatPromptReady);
     let reply;
     try {
-        reply = await generateQuietPrompt({ quietPrompt: `${quietPrompt}\n${marker}` });
+        const outputFormat = [
+            'Final output format (mandatory): Return one valid JSON object and nothing else.',
+            'The object must have a single string property named "prompt" containing only the complete media-generation prompt.',
+            'Do not include explanations, labels, or Markdown outside the JSON. Escape quotes, backslashes, and line breaks as required by JSON.',
+        ].join(' ');
+        reply = await generateQuietPrompt({ quietPrompt: `${quietPrompt}\n\n${outputFormat}\n${marker}` });
     } finally {
         eventSource.removeListener(event_types.GENERATE_AFTER_COMBINE_PROMPTS, onPromptReady);
         eventSource.removeListener(event_types.CHAT_COMPLETION_PROMPT_READY, onChatPromptReady);
     }
-    const processedReply = processReply(reply);
     toastr.clear(toast);
+    const processedReply = processReply(extractPromptFromJson(reply));
 
     if (!processedReply) {
         toastr.error(ui.promptEmpty, ui.title);

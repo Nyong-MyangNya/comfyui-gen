@@ -20,6 +20,8 @@ Choose **Image** or **Video** in the extension settings to edit that profile's g
 
 On upgrade, existing shared generation settings and prompt templates are retained in the Video profile. The Image profile starts with the built-in Stable Diffusion image prompt templates and default generation settings.
 
+LLM-generated image and video prompts are requested as JSON with a `prompt` string field. The extension extracts that field and uses it as the generation prompt.
+
 ## License
 
 This derivative work is distributed under the GNU Affero General Public License, version 3 (AGPL-3.0), consistent with the SillyTavern project it is based on. See [LICENSE](./LICENSE).

@@ -20,6 +20,8 @@ ComfyUI 워크플로를 사용해 이미지와 비디오를 생성하는 SillyTa
 
 업데이트 시 기존의 공용 생성 설정과 프롬프트 템플릿은 Video 프로필에 보존됩니다. Image 프로필은 내장 Stable Diffusion의 이미지 프롬프트 템플릿과 기본 생성 설정으로 시작합니다.
 
+LLM이 생성하는 이미지 및 비디오 프롬프트는 `prompt` 문자열 필드를 포함한 JSON 형식으로 요청됩니다. 확장은 해당 필드만 추출해 생성 프롬프트로 사용합니다.
+
 ## 라이선스
 
 이 파생 저작물은 기반이 된 SillyTavern 프로젝트와 동일하게 GNU Affero General Public License 버전 3(AGPL-3.0)에 따라 배포됩니다. 자세한 내용은 [LICENSE](./LICENSE)를 참고하세요.
