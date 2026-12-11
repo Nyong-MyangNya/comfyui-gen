@@ -484,7 +484,7 @@ const defaultSettings = {
     free_extend: false,
     function_tool: false,
     minimal_prompt_processing: false,
-    unload_koboldcpp_before_generation: false,
+    unload_chat_model_before_generation: false,
 
     prompts: videoPromptTemplates,
 
@@ -830,6 +830,11 @@ async function loadSettings() {
         Object.assign(extension_settings.comfyui_gen, defaultSettings);
     }
 
+    if (extension_settings.comfyui_gen.unload_chat_model_before_generation === undefined) {
+        extension_settings.comfyui_gen.unload_chat_model_before_generation = extension_settings.comfyui_gen.unload_koboldcpp_before_generation ?? false;
+    }
+    delete extension_settings.comfyui_gen.unload_koboldcpp_before_generation;
+
     // Insert missing settings
     for (const [key, value] of Object.entries(defaultSettings)) {
         if (extension_settings.comfyui_gen[key] === undefined) {
@@ -869,7 +874,7 @@ async function loadSettings() {
     }
 
     $('#comfyui_gen_source').val(extension_settings.comfyui_gen.source);
-    $('#comfyui_gen_unload_koboldcpp_before_generation').prop('checked', extension_settings.comfyui_gen.unload_koboldcpp_before_generation);
+    $('#comfyui_gen_unload_chat_model_before_generation').prop('checked', extension_settings.comfyui_gen.unload_chat_model_before_generation);
     isLoadingSettings = true;
     try {
         $('#comfyui_gen_hr_scale').val(extension_settings.comfyui_gen.hr_scale).trigger('input');
@@ -1107,8 +1112,8 @@ function onMinimalPromptProcessing() {
     saveSettingsDebounced();
 }
 
-function onUnloadKoboldCppBeforeGenerationInput() {
-    extension_settings.comfyui_gen.unload_koboldcpp_before_generation = !!$(this).prop('checked');
+function onUnloadChatModelBeforeGenerationInput() {
+    extension_settings.comfyui_gen.unload_chat_model_before_generation = !!$(this).prop('checked');
     saveSettingsDebounced();
 }
 
@@ -3592,6 +3597,47 @@ async function unloadKoboldCppModel(signal) {
     throw new Error(`Timed out waiting for KoboldCpp to unload its model.${reason}`);
 }
 
+async function unloadOllamaModel(signal) {
+    const server = textgenerationwebui_settings.server_urls[textgen_types.OLLAMA];
+    const model = textgenerationwebui_settings.ollama_model;
+    if (!server) {
+        throw new Error('Ollama server URL is not set.');
+    }
+    if (!model) {
+        throw new Error('No Ollama model is selected.');
+    }
+
+    const url = new URL(server);
+    const basePath = url.pathname
+        .replace(/\/(?:api\/)?v1\/?$/i, '')
+        .replace(/\/api\/?$/i, '')
+        .replace(/\/+$/, '');
+    url.pathname = `${basePath}/api/generate`;
+    url.search = '';
+    url.hash = '';
+
+    const response = await fetch(url, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+            model,
+            stream: false,
+            keep_alive: 0,
+        }),
+        signal,
+    });
+
+    if (!response.ok) {
+        const errorText = await response.text();
+        throw new Error(`Ollama rejected the model unload request: ${errorText || response.statusText}`);
+    }
+
+    const result = await response.json();
+    if (result?.error) {
+        throw new Error(`Ollama failed to unload its model: ${result.error}`);
+    }
+}
+
 /**
  * Generates an image based on the given trigger word.
  * @param {string} initiator The initiator of the image generation
@@ -3696,13 +3742,17 @@ async function generatePicture(initiator, args, trigger, message, callback, medi
         });
 
         if (
-            extension_settings.comfyui_gen.unload_koboldcpp_before_generation
+            extension_settings.comfyui_gen.unload_chat_model_before_generation
             && extension_settings.comfyui_gen.source === sources.comfy
             && main_api === 'textgenerationwebui'
-            && textgenerationwebui_settings.type === textgen_types.KOBOLDCPP
         ) {
-            console.info('Unloading the KoboldCpp model before ComfyUI generation.');
-            await unloadKoboldCppModel(abortController.signal);
+            if (textgenerationwebui_settings.type === textgen_types.KOBOLDCPP) {
+                console.info('Unloading the KoboldCpp model before ComfyUI generation.');
+                await unloadKoboldCppModel(abortController.signal);
+            } else if (textgenerationwebui_settings.type === textgen_types.OLLAMA) {
+                console.info('Unloading the Ollama model before ComfyUI generation.');
+                await unloadOllamaModel(abortController.signal);
+            }
         }
 
         // generate the image
@@ -6609,7 +6659,7 @@ export async function init() {
     $('#comfyui_gen_multimodal_captioning').on('input', onMultimodalCaptioningInput);
     $('#comfyui_gen_snap').on('input', onSnapInput);
     $('#comfyui_gen_minimal_prompt_processing').on('input', onMinimalPromptProcessing);
-    $('#comfyui_gen_unload_koboldcpp_before_generation').on('input', onUnloadKoboldCppBeforeGenerationInput);
+    $('#comfyui_gen_unload_chat_model_before_generation').on('input', onUnloadChatModelBeforeGenerationInput);
     $('#comfyui_gen_clip_skip').on('input', onClipSkipInput);
     $('#comfyui_gen_seed').on('input', onSeedInput);
     $('#comfyui_gen_character_prompt_share').on('input', onCharacterPromptShareInput);
