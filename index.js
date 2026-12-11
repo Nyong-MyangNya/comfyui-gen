@@ -453,7 +453,7 @@ const defaultSettings = {
 
     // Image dimensions (Width & Height)
     dimension_min: 64,
-    dimension_max: 2048,
+    dimension_max: 8192,
     dimension_step: 32,
     width: 512,
     height: 512,
@@ -1544,15 +1544,13 @@ const resolutionOptions = {
     sd_res_608x352: { width: 608, height: 352, name: translate('608x352 (16:9, icons, 0.2MP)', 'sd_res_608x352') },
     sd_res_352x608: { width: 352, height: 608, name: translate('352x608 (9:16, icons, 0.2MP)', 'sd_res_352x608') },
     sd_res_512x512: { width: 512, height: 512, name: translate('512x512 (1:1, icons, profile pictures)', 'sd_res_512x512') },
-    sd_res_600x600: { width: 600, height: 600, name: translate('600x600 (1:1, icons, profile pictures)', 'sd_res_600x600') },
+    sd_res_600x600: { width: 608, height: 608, name: '608x608 (1:1, icons, profile pictures)' },
     sd_res_512x768: { width: 512, height: 768, name: translate('512x768 (2:3, vertical character card)', 'sd_res_512x768') },
     sd_res_768x512: { width: 768, height: 512, name: translate('768x512 (3:2, horizontal 35-mm movie film)', 'sd_res_768x512') },
-    sd_res_960x540: { width: 960, height: 540, name: translate('960x540 (16:9, horizontal wallpaper)', 'sd_res_960x540') },
-    sd_res_540x960: { width: 540, height: 960, name: translate('540x960 (9:16, vertical wallpaper)', 'sd_res_540x960') },
-    sd_res_1920x1088: { width: 1920, height: 1088, name: translate('1920x1088 (16:9, 1080p, horizontal wallpaper)', 'sd_res_1920x1088') },
-    sd_res_1088x1920: { width: 1088, height: 1920, name: translate('1088x1920 (9:16, 1080p, vertical wallpaper)', 'sd_res_1088x1920') },
-    sd_res_1280x720: { width: 1280, height: 720, name: translate('1280x720 (16:9, 720p, horizontal wallpaper)', 'sd_res_1280x720') },
-    sd_res_720x1280: { width: 720, height: 1280, name: translate('720x1280 (9:16, 720p, vertical wallpaper)', 'sd_res_720x1280') },
+    sd_res_960x540: { width: 960, height: 544, name: '960x544 (approx. 16:9, horizontal wallpaper)' },
+    sd_res_540x960: { width: 544, height: 960, name: '544x960 (approx. 9:16, vertical wallpaper)' },
+    sd_res_1920x1088: { width: 1920, height: 1088, name: 'FHD 1920x1088 (approx. 16:9, landscape)' },
+    sd_res_1088x1920: { width: 1088, height: 1920, name: 'FHD 1088x1920 (approx. 9:16, portrait)' },
     sd_res_1024x1024: { width: 1024, height: 1024, name: '1024x1024 (1:1, SDXL)' },
     sd_res_1152x896: { width: 1152, height: 896, name: '1152x896 (9:7, SDXL)' },
     sd_res_896x1152: { width: 896, height: 1152, name: '896x1152 (7:9, SDXL)' },
@@ -1573,6 +1571,17 @@ const resolutionOptions = {
     sd_res_1088x1472: { width: 1088, height: 1472, name: '1088x1472 (3:4, Z.AI)' },
     sd_res_1728x960: { width: 1728, height: 960, name: '1728x960 (16:9, Z.AI)' },
     sd_res_960x1728: { width: 960, height: 1728, name: '960x1728 (9:16, Z.AI)' },
+    sd_res_1280x720: { width: 1280, height: 736, name: 'HD 1280x736 (approx. 16:9, landscape)' },
+    sd_res_720x1280: { width: 736, height: 1280, name: 'HD 736x1280 (approx. 9:16, portrait)' },
+    sd_res_hd_square: { width: 736, height: 736, name: 'HD 736x736 (1:1)' },
+    sd_res_fhd_square: { width: 1088, height: 1088, name: 'FHD 1088x1088 (1:1)' },
+    sd_res_qhd_landscape: { width: 2560, height: 1440, name: 'QHD 2560x1440 (16:9, landscape)' },
+    sd_res_qhd_portrait: { width: 1440, height: 2560, name: 'QHD 1440x2560 (9:16, portrait)' },
+    sd_res_qhd_square: { width: 1440, height: 1440, name: 'QHD 1440x1440 (1:1)' },
+    sd_res_uhd_landscape: { width: 3840, height: 2176, name: 'UHD 3840x2176 (approx. 16:9, landscape)' },
+    sd_res_uhd_portrait: { width: 2176, height: 3840, name: 'UHD 2176x3840 (approx. 9:16, portrait)' },
+    sd_res_uhd_square: { width: 2176, height: 2176, name: 'UHD 2176x2176 (1:1)' },
+    
 };
 
 function onResolutionChange() {
@@ -5850,17 +5859,22 @@ async function addSDGenButtons() {
         }
     });
 
-    $(document).on('click touchend', function (e) {
-        const target = $(e.target);
-        if (target.is(dropdown) || target.closest(dropdown).length) return;
-        if ((target.is(button) || target.closest(button).length) && !dropdown.is(':visible')) {
-            e.preventDefault();
+    button.on('click touchend', function (e) {
+        e.preventDefault();
+        e.stopPropagation();
 
+        if (!dropdown.is(':visible')) {
             dropdown.fadeIn(animation_duration);
             popper.update();
         } else {
             dropdown.fadeOut(animation_duration);
         }
+    });
+
+    $(document).on('click touchend', function (e) {
+        const target = $(e.target);
+        if (target.is(dropdown) || target.closest(dropdown).length) return;
+        dropdown.fadeOut(animation_duration);
     });
 
     $('#comfyui_gen_dropdown [id]').on('click', function () {
